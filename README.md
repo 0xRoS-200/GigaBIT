@@ -55,6 +55,102 @@
    uvicorn main:app --reload
    ```
 
+## ⚖️ Local Judge0 Setup Guide for WSL 2 (Cgroup v2 Fixes)
+
+Our platform utilizes **Judge0** as a secure, asynchronous microservices pipeline for code execution. It is configured to run seamlessly inside a Windows Subsystem for Linux (WSL 2) environment, bypassing common `cgroup v2` errors.
+
+### 🏗️ System Architecture
+
+When you submit code to Judge0, it flows through a secure, asynchronous microservices pipeline:
+
+1. **Judge0 Server:** The REST API layer that handles requests, authenticates schemas, and serves states.
+2. **Postgres DB:** Stores relational execution records, tokens, and tracking configurations.
+3. **Redis Queue:** Acts as the high-speed task broker between the API gateway and the sandbox runner.
+4. **Judge0 Workers:** Sidekiq background consumers that pull execution tokens, pass source code to the secure isolation engine (`isolate`), and save raw streams.
+
+### ⚙️ Configuration Files
+
+#### 1. `docker-compose.yml`
+This setup relies on the community-maintained `mrkushalsm/judge0:cgv2` image layers and binds the worker engines directly to the host's root cgroups using `cgroup: host`.
+
+```yaml
+version: "2.4"
+
+x-logging:
+  &default-logging
+  logging:
+    driver: json-file
+    options:
+      max-size: 100m
+
+services:
+  db:
+    image: postgres:13.0
+    env_file: judge0.conf
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    <<: *default-logging
+    restart: always
+
+  redis:
+    image: redis:6.0
+    command: redis-server --requirepass "LGnDghPHqTzyMmzan4yvN8AztqM4bg59"
+    volumes:
+      - redis-data:/data
+    <<: *default-logging
+    restart: always
+
+  server:
+    image: mrkushalsm/judge0:cgv2
+    env_file: judge0.conf
+    ports:
+      - "2358:2358"
+    privileged: true
+    volumes:
+      - ./judge0.conf:/judge0.conf:ro
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    depends_on:
+      - db
+      - redis
+    <<: *default-logging
+    restart: always
+
+  workers:
+    image: mrkushalsm/judge0:cgv2
+    command: ["./scripts/workers"]
+    cgroup: host
+    env_file: judge0.conf
+    privileged: true
+    volumes:
+      - ./judge0.conf:/judge0.conf:ro
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    depends_on:
+      - db
+      - redis
+    <<: *default-logging
+    restart: always
+
+volumes:
+  postgres-data:
+  redis-data:
+```
+
+#### 2. Environment Configurations (`.env` & `judge0.conf`)
+Ensure both `.env` and `judge0.conf` are perfectly identical and sit in your workspace root directory:
+```bash
+cp judge0.conf .env
+```
+
+### 🛠️ Deployment Routine
+1. **Hard-Reset the Workspace State:**
+   ```bash
+   docker compose down --volumes --remove-orphans
+   docker network prune -f
+   ```
+2. **Boot Core Cache Datastores First:** `docker compose up -d db redis`
+3. **Wait 10s for initialization.**
+4. **Deploy Main Engine:** `docker compose up -d`
+
 ## 🤝 Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
