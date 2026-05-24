@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+gigabit.db
+
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

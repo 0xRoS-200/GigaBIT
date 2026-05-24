@@ -1,0 +1,77 @@
+.editor-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--editor-bg);
+}
+
+@keyframes glow-pulse {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(var(--accent-primary-rgb),0.6)); }
+  50%       { filter: drop-shadow(0 0 14px rgba(var(--accent-primary-rgb),1)); }
+}
+.logo-glow { animation: glow-pulse 3s ease-in-out infinite; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 0.75s linear infinite; }
+
+.gradient-text {
+  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@keyframes border-shimmer {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+.shimmer-border {
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary), var(--accent-primary));
+  background-size: 200% auto;
+  animation: border-shimmer 3s linear infinite;
+}
+
+.tab-active-accent {
+  color: var(--tab-active-color) !important;
+  border-bottom-color: var(--tab-active-border) !important;
+}
+
+.btn-violet {
+  background: linear-gradient(135deg, var(--btn-primary-from), var(--btn-primary-to));
+  box-shadow: 0 0 16px rgba(var(--accent-primary-rgb),0.35);
+  transition: box-shadow 0.2s, transform 0.15s;
+}
+.btn-violet:hover {
+  box-shadow: 0 0 24px rgba(var(--accent-primary-rgb),0.55);
+}
+.btn-cyan {
+  background: linear-gradient(135deg, var(--btn-secondary-from), var(--btn-secondary-to));
+  box-shadow: 0 0 16px rgba(var(--accent-secondary-rgb),0.25);
+  transition: box-shadow 0.2s, transform 0.15s;
+  color: var(--btn-secondary-text);
+}
+.btn-cyan:hover {
+  box-shadow: 0 0 24px rgba(var(--accent-secondary-rgb),0.45);
+}
+
+.glass {
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+}
+
+.badge-easy   { background: rgba(16,185,129,0.12); color: #34d399; border: 1px solid rgba(16,185,129,0.25); }
+.badge-medium { background: rgba(251,191,36,0.12);  color: #fbbf24; border: 1px solid rgba(251,191,36,0.25); }
+.badge-hard   { background: rgba(244,63,94,0.12);   color: #f43f5e; border: 1px solid rgba(244,63,94,0.25); }
+
+.resize-bar {
+  background: var(--resize-bar);
+  border-radius: 4px;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.resize-bar:hover,
+[data-panel-resize-handle-enabled]:hover .resize-bar {
+  background: var(--resize-bar-hover);
+  box-shadow: 0 0 8px var(--resize-glow);
+}
+
+.gsap-hidden { opacity: 0; }

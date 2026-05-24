@@ -1,0 +1,203 @@
+import { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { Group, Panel, Separator } from 'react-resizable-panels';
+import { X } from 'lucide-react';
+
+import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { useEvaluate } from '../../hooks/useEvaluate';
+import { Topbar } from '../../components/layout/Topbar';
+import { ResizeHandle } from '../../components/ui/ResizeHandle';
+import { ProblemPanel }  from '../problem/ProblemPanel';
+import { EditorPanel }   from '../editor/EditorPanel';
+import { ConsolePanel }  from '../console/ConsolePanel';
+import { getProblemById, PROBLEMS } from '../../constants/problems';
+import type { Submission } from '../../types';
+import { ProblemSet } from '../dashboard/components/ProblemSet';
+
+const LANGUAGE_LABELS: Record<string, string> = {
+  javascript: 'JavaScript',
+  python3: 'Python 3',
+  java: 'Java',
+  cpp: 'C++',
+  c: 'C'
+};
+
+export function Workspace() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const problem = id ? getProblemById(Number(id)) : undefined;
+  const isMobile = useMediaQuery('(max-width: 768px)');
+
+
+
+  const [language, setLanguage] = useState<string>('javascript');
+  const [code, setCode] = useState<string>(problem?.starterCode?.[language] || '');
+  const [prevKey, setPrevKey] = useState<string>(`${problem?.id}-javascript`);
+  const [isProblemListOpen, setIsProblemListOpen] = useState(false);
+
+  if (problem && `${problem.id}-${language}` !== prevKey) {
+    setPrevKey(`${problem.id}-${language}`);
+    setCode(problem.starterCode[language]);
+  }
+
+  const { loading, testResults, evaluate } = useEvaluate();
+  const [isSubmitAction, setIsSubmitAction] = useState(false);
+  const [submissions, setSubmissions] = useState<Submission[]>(() => {
+    try {
+      if (!problem) return [];
+      const saved = localStorage.getItem(`gigabit-subs-${problem.id}`);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+
+
+  useEffect(() => {
+    if (isSubmitAction && !loading && testResults && problem) {
+      setTimeout(() => setIsSubmitAction(false), 0);
+      const hasError = !!testResults.error;
+      const allPassed = !hasError && testResults.pass_percentage === 100;
+      let status = 'Runtime Error';
+      if (!hasError) {
+        status = allPassed ? 'Accepted' : 'Wrong Answer';
+      }
+      let score = '0 / 0';
+      let timeTaken = '0 ms';
+      let memoryAlloc = '0 KB';
+      if (testResults.results && testResults.results.length > 0) {
+        const firstCase = testResults.results[0];
+        timeTaken = firstCase.time_taken || '0 ms';
+        memoryAlloc = firstCase.memory_alloc || '0 KB';
+        const passedCount = testResults.results.filter((r: unknown) => (r as { status: string }).status === 'ACCEPTED').length;
+        score = `${passedCount} / ${testResults.results.length}`;
+      } else if (testResults.score) {
+        score = String(testResults.score);
+      }
+      const newSub: Submission = {
+        id: Math.random().toString(36).substring(2, 9),
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        status,
+        score,
+        language: LANGUAGE_LABELS[language],
+        code,
+        timeTaken,
+        memoryAlloc,
+      };
+      setTimeout(() => {
+        setSubmissions(prev => {
+          const updated = [newSub, ...prev];
+          localStorage.setItem(`gigabit-subs-${problem.id}`, JSON.stringify(updated));
+          return updated;
+        });
+      }, 0);
+    }
+  }, [loading, testResults, isSubmitAction, code, problem?.id, language, problem]);
+
+  if (!problem) {
+    return (
+      <div className="flex h-screen items-center justify-center flex-col text-text-base">
+        <h1 className="text-2xl font-bold mb-4">Problem Not Found</h1>
+        <button onClick={() => navigate('/')} className="px-4 py-2 bg-blue-600 rounded">Go to Dashboard</button>
+      </div>
+    );
+  }
+
+  const handleRun = () => evaluate(problem.key, code, language);
+  const handleReset = () => setCode(problem.starterCode[language]);
+  const handleSubmit = async () => {
+    setIsSubmitAction(true);
+    await evaluate(problem.key, code, language);
+  };
+
+  const handleLanguageChange = (newLang: string) => {
+    setLanguage(newLang);
+    setCode(problem.starterCode[newLang]);
+  };
+
+  const currentIndex = PROBLEMS.findIndex(p => p.id === problem.id);
+  const prevProblem = currentIndex > 0 ? PROBLEMS[currentIndex - 1] : undefined;
+  const nextProblem = currentIndex >= 0 && currentIndex < PROBLEMS.length - 1 ? PROBLEMS[currentIndex + 1] : undefined;
+
+  const handlePrev = prevProblem ? () => { setIsProblemListOpen(false); navigate(`/problem/${prevProblem.id}`); } : undefined;
+  const handleNext = nextProblem ? () => { setIsProblemListOpen(false); navigate(`/problem/${nextProblem.id}`); } : undefined;
+
+  return (
+    <div
+      className="flex flex-col h-screen w-screen overflow-hidden select-none relative"
+      style={{
+        background: 'var(--bg-base)',
+        fontFamily: "'Inter', -apple-system, system-ui, sans-serif",
+      }}
+    >
+      {isProblemListOpen && (
+        <div 
+          className="absolute inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+          onClick={() => setIsProblemListOpen(false)}
+        >
+          <div className="w-full max-w-5xl max-h-[90vh] overflow-y-auto relative" onClick={(e) => e.stopPropagation()}>
+            <button 
+              onClick={() => setIsProblemListOpen(false)}
+              className="absolute top-4 right-4 z-50 p-2 rounded-lg text-text-muted hover:text-text-base hover:bg-bg-hover transition-colors"
+            >
+              <X size={24} />
+            </button>
+            <ProblemSet />
+          </div>
+        </div>
+      )}
+
+      <Topbar 
+        loading={loading} 
+        onRun={handleRun} 
+        onReset={handleReset} 
+        onSubmit={handleSubmit} 
+        onPrev={handlePrev}
+        onNext={handleNext}
+        onOpenProblemList={() => setIsProblemListOpen(true)}
+      />
+
+      <main className="flex-1 min-h-0 px-1 pb-1">
+        <Group orientation={isMobile ? "vertical" : "horizontal"} className="h-full w-full">
+          <Panel defaultSize={35} minSize={20}>
+            <ProblemPanel problem={problem} submissions={submissions} mountDelay={0.1} />
+          </Panel>
+
+          <Separator className={`flex items-center justify-center ${isMobile ? 'cursor-row-resize h-1.5' : 'cursor-col-resize w-1.5'}`}>
+            <ResizeHandle direction={isMobile ? "vertical" : "horizontal"} />
+          </Separator>
+
+          <Panel defaultSize={65} minSize={30}>
+            <Group orientation="vertical" className="h-full w-full">
+              <Panel defaultSize={60} minSize={25}>
+                <EditorPanel
+                  code={code}
+                  language={language}
+                  availableLanguages={Object.keys(LANGUAGE_LABELS)}
+                  languageLabels={LANGUAGE_LABELS}
+                  onChange={setCode}
+                  onLanguageChange={handleLanguageChange}
+                  mountDelay={0.2}
+                />
+              </Panel>
+
+              <Separator className="flex items-center justify-center cursor-row-resize h-1.5">
+                <ResizeHandle direction="vertical" />
+              </Separator>
+
+              <Panel defaultSize={40} minSize={18}>
+                <ConsolePanel
+                  problem={problem}
+                  loading={loading}
+                  testResults={testResults}
+                  mountDelay={0.3}
+                />
+              </Panel>
+            </Group>
+          </Panel>
+        </Group>
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,118 @@
+{
+	"info": {
+		"_postman_id": "gigabit-core-evaluator-id",
+		"name": "GigaBIT Hackathon Engine Core",
+		"description": "Automated Sandbox Evaluation API Gateway designed for Bangalore Institute of Technology Hackathons. Relational DBMS connected via SQLite + Judge0 Container hypervisor tracking.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Run Python Addition Challenge",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"problem_key\": \"add\",\n    \"user_code\": \"def add(a, b):\n    # Optimized scalar assignment solution\n    return a + b\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/api/evaluate",
+					"protocol": "http",
+					"host": [
+						"127.0.0.1"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"evaluate"
+					]
+				},
+				"description": "Queries the SQLite DBMS for hidden 'add' problem parameters, compiles dynamic drivers, and safely processes metrics via Judge0."
+			},
+			"response": []
+		},
+		{
+			"name": "2. Run JavaScript String Reversal",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"problem_key\": \"reverse_string\",\n    \"user_code\": \"function reverseString(str) {\n    let arr = str.split('');\n    let i = 0;\n    let j = arr.length - 1;\n    while (i < j) {\n        [arr[i], arr[j]] = [arr[j], arr[i]];\n        i++;\n        j--;\n    }\n    return arr.join('');\n}\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/api/evaluate",
+					"protocol": "http",
+					"host": [
+						"127.0.0.1"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"evaluate"
+					]
+				},
+				"description": "Evaluates the optimized two-pointer JavaScript string reversal algorithm inside an isolated Node.js container instance."
+			},
+			"response": []
+		},
+		{
+			"name": "3. Trigger Validation Error (Edge Case)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"problem_key\": \"invalid_key_test\",\n    \"user_code\": \"print('Hello World')\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:8000/api/evaluate",
+					"protocol": "http",
+					"host": [
+						"127.0.0.1"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"evaluate"
+					]
+				},
+				"description": "Verifies that the FastAPI middleware correctly catches unmapped challenge signatures and returns an explicit 404 Exception cleanly instead of throwing a generic server crash."
+			},
+			"response": []
+		}
+	]
+}
