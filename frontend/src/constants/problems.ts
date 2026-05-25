@@ -992,6 +992,95 @@ public:
     return res;
 }`
     }
+  },
+  {
+    id: 12,
+    key: 'fizz_buzz',
+    title: 'Fizz Buzz Challenge',
+    difficulty: 'Easy',
+    acceptance: '89.0%',
+    frequency: 'High',
+    tags: ['Math', 'String', 'Simulation'],
+    description: `Given an integer <code>n</code>, return a string array <code>answer</code> (1-indexed) where:<br/>
+<ul>
+<li><code>answer[i] == "FizzBuzz"</code> if <code>i</code> is divisible by 3 and 5.</li>
+<li><code>answer[i] == "Fizz"</code> if <code>i</code> is divisible by 3.</li>
+<li><code>answer[i] == "Buzz"</code> if <code>i</code> is divisible by 5.</li>
+<li><code>answer[i] == i</code> (as a string) if none of the above conditions are true.</li>
+</ul>
+Wait, in this specific challenge format, our backend test case expects a direct result for a single integer. Return the appropriate string ("Fizz", "Buzz", "FizzBuzz", or the number itself as a string) for the given input integer.`,
+    examples: [
+      { id: 1, input: 'n = 3', output: '"Fizz"' },
+      { id: 2, input: 'n = 5', output: '"Buzz"' },
+      { id: 3, input: 'n = 15', output: '"FizzBuzz"' },
+      { id: 4, input: 'n = 7', output: '"7"' }
+    ],
+    constraints: [
+      '1 ≤ n ≤ 10⁴'
+    ],
+    starterCode: {
+      javascript: `function fizzBuzz(n) {
+  
+}`,
+      python3: `def fizzBuzz(n):
+    # Type your code here
+    pass`,
+      java: `class Solution {
+    public String fizzBuzz(int n) {
+        
+        return "";
+    }
+}`,
+      cpp: `class Solution {
+public:
+    std::string fizzBuzz(int n) {
+        
+        return "";
+    }
+};`,
+      c: `char* fizzBuzz(int n) {
+    
+    return NULL;
+}`
+    },
+    solutionCode: {
+      javascript: `function fizzBuzz(n) {
+  if (n % 15 === 0) return "FizzBuzz";
+  if (n % 3 === 0) return "Fizz";
+  if (n % 5 === 0) return "Buzz";
+  return n.toString();
+}`,
+      python3: `def fizzBuzz(n):
+    if n % 15 == 0: return "FizzBuzz"
+    if n % 3 == 0: return "Fizz"
+    if n % 5 == 0: return "Buzz"
+    return str(n)`,
+      java: `class Solution {
+    public String fizzBuzz(int n) {
+        if (n % 15 == 0) return "FizzBuzz";
+        if (n % 3 == 0) return "Fizz";
+        if (n % 5 == 0) return "Buzz";
+        return Integer.toString(n);
+    }
+}`,
+      cpp: `class Solution {
+public:
+    std::string fizzBuzz(int n) {
+        if (n % 15 == 0) return "FizzBuzz";
+        if (n % 3 == 0) return "Fizz";
+        if (n % 5 == 0) return "Buzz";
+        return std::to_string(n);
+    }
+};`,
+      c: `char* fizzBuzz(int n) {
+    if (n % 15 == 0) return strdup("FizzBuzz");
+    if (n % 3 == 0) return strdup("Fizz");
+    if (n % 5 == 0) return strdup("Buzz");
+    char* res = (char*)malloc(12);
+    sprintf(res, "%d", n);
+    return res;
+}`
+    }
   }
 ];
 

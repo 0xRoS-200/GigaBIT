@@ -1,0 +1,47 @@
+/* Custom Supabase UI overrides */
+.supabase-auth-container {
+  width: 100%;
+}
+
+.auth-input-custom {
+  background-color: rgba(0, 0, 0, 0.2) !important;
+  color: white !important;
+  padding: 0.875rem 1rem !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 0.75rem !important;
+  transition: border-color 0.2s !important;
+}
+
+.auth-input-custom:focus {
+  border-color: #34d399 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 1px #34d399 !important;
+}
+
+.auth-input-custom::placeholder {
+  color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.auth-label-custom {
+  color: #9ca3af !important;
+  font-weight: 500 !important;
+  margin-bottom: 0.25rem !important;
+}
+
+.auth-message-custom {
+  color: #f87171 !important;
+}
+
+.auth-divider-custom {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.supabase-auth-container a {
+  color: #34d399 !important;
+  text-decoration: none !important;
+  transition: color 0.2s !important;
+}
+
+.supabase-auth-container a:hover {
+  color: #10b981 !important;
+}

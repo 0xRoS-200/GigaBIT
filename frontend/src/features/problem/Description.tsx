@@ -44,9 +44,9 @@ export function Description({ problem }: Props) {
           dangerouslySetInnerHTML={{ __html: problem.description }}
         />
 
-        {problem.examples.map((ex) => (
-          <div key={ex.id} className="flex flex-col gap-2">
-            <p className="text-[12.5px] font-bold text-[var(--text-base)] m-0">Example {ex.id}:</p>
+        {problem.examples.map((ex, index) => (
+          <div key={index} className="flex flex-col gap-2">
+            <p className="text-[12.5px] font-bold text-[var(--text-base)] m-0">Example {index + 1}:</p>
             <div
               className="rounded-lg px-4 py-3 flex flex-col gap-2 border border-[var(--border-muted)]"
               style={{ background: 'rgba(var(--accent-primary-rgb),0.04)' }}

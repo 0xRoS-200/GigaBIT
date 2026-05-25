@@ -1,15 +1,51 @@
-import { Search, ShoppingCart, Bell, Menu } from 'lucide-react';
+import { Menu, LogOut, User, Settings as SettingsIcon } from 'lucide-react';
 import { ThemePicker } from '../../../components/ui/ThemePicker';
+import { useState, useRef, useEffect } from 'react';
+import { supabase } from '../../../lib/supabase';
+import { useNavigate } from 'react-router-dom';
+import { useProfile } from '../../../hooks/useProfile';
 
 interface TopNavProps {
   onMenuClick?: () => void;
+  onOpenSettings?: () => void;
 }
 
-export function TopNav({ onMenuClick }: TopNavProps) {
+export function TopNav({ onMenuClick, onOpenSettings }: TopNavProps) {
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const { profile } = useProfile();
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setShowProfileMenu(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    navigate('/auth');
+  };
+
+  const handleOpenSettings = () => {
+    setShowProfileMenu(false);
+    if (onOpenSettings) onOpenSettings();
+  };
+
+  const avatarUrl = profile?.photo_url
+    ? profile.photo_url
+    : profile?.name 
+      ? `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(profile.name)}`
+      : "https://api.dicebear.com/7.x/avataaars/svg?seed=guest";
+
   return (
     <div className="relative z-50 h-16 border-b border-border-muted bg-bg-panel flex items-center justify-between px-4 md:px-6 text-text-muted flex-shrink-0">
       
-      {}
+      {/* Mobile Menu Button */}
       <button 
         onClick={onMenuClick}
         className="md:hidden mr-4 hover:text-text-base transition-colors"
@@ -17,46 +53,59 @@ export function TopNav({ onMenuClick }: TopNavProps) {
         <Menu className="h-6 w-6" />
       </button>
 
-      {}
-      <div className="flex-1 flex justify-start md:justify-center">
-        <div className="relative w-full max-w-md hidden sm:block">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="h-4 w-4 text-text-dim" />
-          </div>
-          <input
-            type="text"
-            className="block w-full pl-10 pr-12 py-2 border border-border-subtle rounded-md leading-5 bg-bg-input text-text-base placeholder-text-dim focus:outline-none focus:ring-1 focus:ring-accent-primary focus:border-accent-primary sm:text-sm"
-            placeholder="Ask AI & Search"
-          />
-          <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-            <span className="text-text-dim text-xs border border-border-subtle rounded px-1.5 py-0.5">Ctrl + K</span>
-          </div>
-        </div>
-      </div>
+      {/* Spacer for centering or left-aligning items if needed */}
+      <div className="flex-1"></div>
 
-      {}
+      {/* Right Actions */}
       <div className="flex items-center gap-6">
         <ThemePicker />
         <div className="flex items-center gap-4">
-          <button className="hover:text-text-accent transition-colors">
-            <ShoppingCart className="h-5 w-5" />
-          </button>
-          <button className="hover:text-text-accent transition-colors relative">
-            <Bell className="h-5 w-5" />
-            <span className="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-bg-panel" />
-          </button>
-          <button className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-            <img
-              className="h-8 w-8 rounded-full border border-border-subtle object-cover"
-              src="https://images.unsplash.com/photo-1599566150163-29194dcaad36?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80"
-              alt="User avatar"
-            />
-            <svg className="w-4 h-4 text-text-dim" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-            </svg>
-          </button>
+          
+          <div className="relative" ref={menuRef}>
+            <button 
+              onClick={() => setShowProfileMenu(!showProfileMenu)}
+              className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+            >
+              <img
+                className="h-8 w-8 rounded-full border border-border-subtle object-cover bg-bg-input"
+                src={avatarUrl}
+                alt="User avatar"
+              />
+              <svg className={`w-4 h-4 text-text-dim transition-transform ${showProfileMenu ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            {showProfileMenu && (
+              <div className="absolute right-0 mt-2 w-48 rounded-xl shadow-lg bg-bg-panel border border-border-subtle py-1 overflow-hidden z-50">
+                <button 
+                  onClick={handleOpenSettings}
+                  className="w-full text-left px-4 py-2 text-sm text-text-base hover:bg-bg-hover transition-colors flex items-center gap-2"
+                >
+                  <User className="w-4 h-4 text-text-muted" />
+                  Profile Details
+                </button>
+                <button 
+                  onClick={handleOpenSettings}
+                  className="w-full text-left px-4 py-2 text-sm text-text-base hover:bg-bg-hover transition-colors flex items-center gap-2"
+                >
+                  <SettingsIcon className="w-4 h-4 text-text-muted" />
+                  Settings
+                </button>
+                <div className="h-px bg-border-subtle my-1" />
+                <button 
+                  onClick={handleLogout}
+                  className="w-full text-left px-4 py-2 text-sm text-rose-500 hover:bg-rose-500/10 transition-colors flex items-center gap-2"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Log out
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
   );
 }
+

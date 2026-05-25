@@ -507,7 +507,10 @@ export function LandingPage() {
         <img src="/bitlogo.png" className="hero-logo w-20 md:w-24 mb-6" alt="BIT Logo" />
 
         <h1 className="hero-text text-4xl sm:text-5xl md:text-6xl font-black leading-tight">
-          <SplitText text="Welcome to GigaBIT." />
+          <SplitText text="Welcome to " />
+          <span className="text-[#4ade80]">
+            <SplitText text="GigaBIT." />
+          </span>
         </h1>
 
         <p className="hero-sub mt-4 text-sm md:text-base text-gray-400">

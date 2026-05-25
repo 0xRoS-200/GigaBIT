@@ -10,9 +10,9 @@ import { ResizeHandle } from '../../components/ui/ResizeHandle';
 import { ProblemPanel }  from '../problem/ProblemPanel';
 import { EditorPanel }   from '../editor/EditorPanel';
 import { ConsolePanel }  from '../console/ConsolePanel';
-import { getProblemById, PROBLEMS } from '../../constants/problems';
 import type { Submission } from '../../types';
 import { ProblemSet } from '../dashboard/components/ProblemSet';
+import { useProblems } from '../../hooks/useProblems';
 
 const LANGUAGE_LABELS: Record<string, string> = {
   javascript: 'JavaScript',
@@ -25,7 +25,8 @@ const LANGUAGE_LABELS: Record<string, string> = {
 export function Workspace() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const problem = id ? getProblemById(Number(id)) : undefined;
+  const { problems } = useProblems();
+  const problem = problems.find(p => p.id === Number(id));
   const isMobile = useMediaQuery('(max-width: 768px)');
 
 
@@ -39,6 +40,21 @@ export function Workspace() {
     setPrevKey(`${problem.id}-${language}`);
     setCode(problem.starterCode[language]);
   }
+
+  useEffect(() => {
+    if (problem) {
+      try {
+        const saved = localStorage.getItem('gigabit-recent-problems');
+        let recent: { id: number, title: string }[] = saved ? JSON.parse(saved) : [];
+        recent = recent.filter(p => p.id !== problem.id); // remove if exists
+        recent.unshift({ id: problem.id, title: problem.title }); // add to top
+        if (recent.length > 10) recent = recent.slice(0, 10); // keep top 10
+        localStorage.setItem('gigabit-recent-problems', JSON.stringify(recent));
+      } catch (e) {
+        // ignore
+      }
+    }
+  }, [problem?.id, problem?.title]);
 
   const { loading, testResults, evaluate } = useEvaluate();
   const [isSubmitAction, setIsSubmitAction] = useState(false);
@@ -104,11 +120,11 @@ export function Workspace() {
     );
   }
 
-  const handleRun = () => evaluate(problem.key, code, language);
+  const handleRun = () => evaluate(problem.problem_key, code, language);
   const handleReset = () => setCode(problem.starterCode[language]);
   const handleSubmit = async () => {
     setIsSubmitAction(true);
-    await evaluate(problem.key, code, language);
+    await evaluate(problem.problem_key, code, language);
   };
 
   const handleLanguageChange = (newLang: string) => {
@@ -116,9 +132,9 @@ export function Workspace() {
     setCode(problem.starterCode[newLang]);
   };
 
-  const currentIndex = PROBLEMS.findIndex(p => p.id === problem.id);
-  const prevProblem = currentIndex > 0 ? PROBLEMS[currentIndex - 1] : undefined;
-  const nextProblem = currentIndex >= 0 && currentIndex < PROBLEMS.length - 1 ? PROBLEMS[currentIndex + 1] : undefined;
+  const currentIndex = problems.findIndex(p => p.id === problem.id);
+  const prevProblem = currentIndex > 0 ? problems[currentIndex - 1] : undefined;
+  const nextProblem = currentIndex >= 0 && currentIndex < problems.length - 1 ? problems[currentIndex + 1] : undefined;
 
   const handlePrev = prevProblem ? () => { setIsProblemListOpen(false); navigate(`/problem/${prevProblem.id}`); } : undefined;
   const handleNext = nextProblem ? () => { setIsProblemListOpen(false); navigate(`/problem/${nextProblem.id}`); } : undefined;
@@ -136,14 +152,24 @@ export function Workspace() {
           className="absolute inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
           onClick={() => setIsProblemListOpen(false)}
         >
-          <div className="w-full max-w-5xl max-h-[90vh] overflow-y-auto relative" onClick={(e) => e.stopPropagation()}>
-            <button 
-              onClick={() => setIsProblemListOpen(false)}
-              className="absolute top-4 right-4 z-50 p-2 rounded-lg text-text-muted hover:text-text-base hover:bg-bg-hover transition-colors"
-            >
-              <X size={24} />
-            </button>
-            <ProblemSet />
+          <div 
+            className="w-full max-w-5xl max-h-[90vh] overflow-hidden relative bg-bg-surface border border-border-muted rounded-2xl shadow-2xl flex flex-col" 
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="absolute top-4 right-4 z-50">
+              <button 
+                onClick={() => setIsProblemListOpen(false)}
+                className="p-2 rounded-lg text-text-muted hover:text-text-base hover:bg-bg-hover transition-colors bg-bg-panel/50 backdrop-blur"
+              >
+                <X size={24} />
+              </button>
+            </div>
+            <div className="overflow-y-auto p-1 hide-scrollbar">
+              <ProblemSet 
+                onProblemSelect={() => setIsProblemListOpen(false)}
+                currentProblemId={problem.id}
+              />
+            </div>
           </div>
         </div>
       )}

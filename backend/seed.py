@@ -2,134 +2,130 @@ import json
 from database.connection import SessionLocal, engine, Base
 from database.models import Problem, TestCase
 
-def seed_database():
-    # Drop and recreate all tables
-    Base.metadata.drop_all(bind=engine)
+def seed_db():
+    print("Creating tables...")
     Base.metadata.create_all(bind=engine)
     
     db = SessionLocal()
     
-    problems_data = [
+    # Check if problems already exist
+    existing = db.query(Problem).count()
+    if existing > 0:
+        print(f"Database already has {existing} problems. Skipping seed.")
+        db.close()
+        return
+
+    print("Seeding problems...")
+    
+    problems = [
         {
-            "key": "two_sum",
+            "problem_key": "two-sum",
             "title": "Two Sum",
-            "func": "twoSum",
-            "cases": [
-                {"i": [[2, 7, 11, 15], 9], "o": "[0, 1]"},
-                {"i": [[3, 2, 4], 6], "o": "[1, 2]"},
-                {"i": [[3, 3], 6], "o": "[0, 1]"}
+            "target_function": "two_sum",
+            "difficulty": "Easy",
+            "acceptance": "49.2%",
+            "frequency": "High",
+            "tags": json.dumps(["Array", "Hash Table"]),
+            "description": "Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.\n\nYou may assume that each input would have exactly one solution, and you may not use the same element twice.",
+            "examples": json.dumps([
+                {"input": "nums = [2,7,11,15], target = 9", "output": "[0,1]"},
+                {"input": "nums = [3,2,4], target = 6", "output": "[1,2]"}
+            ]),
+            "constraints": json.dumps([
+                "2 <= nums.length <= 10^4",
+                "-10^9 <= nums[i] <= 10^9",
+                "-10^9 <= target <= 10^9"
+            ]),
+            "starter_code": json.dumps({
+                "python3": "def two_sum(nums, target):\n    # Write your code here\n    pass",
+                "javascript": "function twoSum(nums, target) {\n    // Write your code here\n}"
+            }),
+            "solution_code": json.dumps({
+                "python3": "def two_sum(nums, target):\n    seen = {}\n    for i, n in enumerate(nums):\n        if target - n in seen:\n            return [seen[target - n], i]\n        seen[n] = i",
+                "javascript": "function twoSum(nums, target) {\n    const seen = {};\n    for (let i=0; i<nums.length; i++) {\n        if (target - nums[i] in seen) return [seen[target - nums[i]], i];\n        seen[nums[i]] = i;\n    }\n}"
+            }),
+            "test_cases": [
+                {"inputs": "[ [2,7,11,15], 9 ]", "expected": "[0, 1]"},
+                {"inputs": "[ [3,2,4], 6 ]", "expected": "[1, 2]"},
+                {"inputs": "[ [3,3], 6 ]", "expected": "[0, 1]"}
             ]
         },
         {
-            "key": "reverse_string",
+            "problem_key": "fizz-buzz",
+            "title": "Fizz Buzz",
+            "target_function": "fizz_buzz",
+            "difficulty": "Easy",
+            "acceptance": "70.1%",
+            "frequency": "High",
+            "tags": json.dumps(["Math", "String", "Simulation"]),
+            "description": "Given an integer n, return a string array answer (1-indexed) where:\n\nanswer[i] == 'FizzBuzz' if i is divisible by 3 and 5.\nanswer[i] == 'Fizz' if i is divisible by 3.\nanswer[i] == 'Buzz' if i is divisible by 5.\nanswer[i] == i (as a string) if none of the above conditions are true.",
+            "examples": json.dumps([
+                {"input": "n = 3", "output": "[\"1\",\"2\",\"Fizz\"]"},
+                {"input": "n = 5", "output": "[\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\"]"}
+            ]),
+            "constraints": json.dumps([
+                "1 <= n <= 10^4"
+            ]),
+            "starter_code": json.dumps({
+                "python3": "def fizz_buzz(n):\n    # Write your code here\n    pass",
+                "javascript": "function fizzBuzz(n) {\n    // Write your code here\n}"
+            }),
+            "solution_code": json.dumps({
+                "python3": "def fizz_buzz(n):\n    ans = []\n    for i in range(1, n+1):\n        if i%15==0: ans.append('FizzBuzz')\n        elif i%3==0: ans.append('Fizz')\n        elif i%5==0: ans.append('Buzz')\n        else: ans.append(str(i))\n    return ans",
+                "javascript": "function fizzBuzz(n) {\n    const ans = [];\n    for (let i=1; i<=n; i++) {\n        if (i%15===0) ans.push('FizzBuzz');\n        else if (i%3===0) ans.push('Fizz');\n        else if (i%5===0) ans.push('Buzz');\n        else ans.push(String(i));\n    }\n    return ans;\n}"
+            }),
+            "test_cases": [
+                {"inputs": "[ 3 ]", "expected": "[\"1\", \"2\", \"Fizz\"]"},
+                {"inputs": "[ 5 ]", "expected": "[\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\"]"},
+                {"inputs": "[ 15 ]", "expected": "[\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\", \"Fizz\", \"7\", \"8\", \"Fizz\", \"Buzz\", \"11\", \"Fizz\", \"13\", \"14\", \"FizzBuzz\"]"}
+            ]
+        },
+        {
+            "problem_key": "reverse-string",
             "title": "Reverse String",
-            "func": "reverseString",
-            "cases": [
-                {"i": ["hello"], "o": "olleh"},
-                {"i": ["Hannah"], "o": "hannaH"}
-            ]
-        },
-        {
-            "key": "palindrome_number",
-            "title": "Palindrome Number",
-            "func": "isPalindrome",
-            "cases": [
-                {"i": [121], "o": "true"},
-                {"i": [-121], "o": "false"},
-                {"i": [10], "o": "false"}
-            ]
-        },
-        {
-            "key": "valid_parentheses",
-            "title": "Valid Parentheses",
-            "func": "isValid",
-            "cases": [
-                {"i": ["()"], "o": "true"},
-                {"i": ["()[]{}"], "o": "true"},
-                {"i": ["(]"], "o": "false"}
-            ]
-        },
-        {
-            "key": "roman_to_integer",
-            "title": "Roman to Integer",
-            "func": "romanToInt",
-            "cases": [
-                {"i": ["III"], "o": "3"},
-                {"i": ["LVIII"], "o": "58"},
-                {"i": ["MCMXCIV"], "o": "1994"}
-            ]
-        },
-        {
-            "key": "search_insert_position",
-            "title": "Search Insert Position",
-            "func": "searchInsert",
-            "cases": [
-                {"i": [[1, 3, 5, 6], 5], "o": "2"},
-                {"i": [[1, 3, 5, 6], 2], "o": "1"},
-                {"i": [[1, 3, 5, 6], 7], "o": "4"}
-            ]
-        },
-        {
-            "key": "length_of_last_word",
-            "title": "Length of Last Word",
-            "func": "lengthOfLastWord",
-            "cases": [
-                {"i": ["Hello World"], "o": "5"},
-                {"i": ["   fly me   to   the moon  "], "o": "4"},
-                {"i": ["luffy is still joyboy"], "o": "6"}
-            ]
-        },
-        {
-            "key": "plus_one",
-            "title": "Plus One",
-            "func": "plusOne",
-            "cases": [
-                {"i": [[1, 2, 3]], "o": "[1, 2, 4]"},
-                {"i": [[4, 3, 2, 1]], "o": "[4, 3, 2, 2]"},
-                {"i": [[9]], "o": "[1, 0]"}
-            ]
-        },
-        {
-            "key": "find_index",
-            "title": "Find the Index of the First Occurrence",
-            "func": "strStr",
-            "cases": [
-                {"i": ["sadbutsad", "sad"], "o": "0"},
-                {"i": ["leetcode", "leeto"], "o": "-1"}
-            ]
-        },
-        {
-            "key": "single_number",
-            "title": "Single Number",
-            "func": "singleNumber",
-            "cases": [
-                {"i": [[2, 2, 1]], "o": "1"},
-                {"i": [[4, 1, 2, 1, 2]], "o": "4"},
-                {"i": [[1]], "o": "1"}
+            "target_function": "reverse_string",
+            "difficulty": "Easy",
+            "acceptance": "76.4%",
+            "frequency": "Medium",
+            "tags": json.dumps(["Two Pointers", "String"]),
+            "description": "Write a function that reverses a string. The input string is given as an array of characters s.\n\nYou must do this by modifying the input array in-place with O(1) extra memory.",
+            "examples": json.dumps([
+                {"input": "s = [\"h\",\"e\",\"l\",\"l\",\"o\"]", "output": "[\"o\",\"l\",\"l\",\"e\",\"h\"]"},
+                {"input": "s = [\"H\",\"a\",\"n\",\"n\",\"a\",\"h\"]", "output": "[\"h\",\"a\",\"n\",\"n\",\"a\",\"H\"]"}
+            ]),
+            "constraints": json.dumps([
+                "1 <= s.length <= 10^5",
+                "s[i] is a printable ascii character."
+            ]),
+            "starter_code": json.dumps({
+                "python3": "def reverse_string(s):\n    # Write your code here\n    pass",
+                "javascript": "function reverseString(s) {\n    // Write your code here\n}"
+            }),
+            "solution_code": json.dumps({
+                "python3": "def reverse_string(s):\n    s.reverse()\n    return s",
+                "javascript": "function reverseString(s) {\n    return s.reverse();\n}"
+            }),
+            "test_cases": [
+                {"inputs": "[ [\"h\",\"e\",\"l\",\"l\",\"o\"] ]", "expected": "[\"o\", \"l\", \"l\", \"e\", \"h\"]"},
+                {"inputs": "[ [\"H\",\"a\",\"n\",\"n\",\"a\",\"h\"] ]", "expected": "[\"h\", \"a\", \"n\", \"n\", \"a\", \"H\"]"}
             ]
         }
     ]
 
-    for p_data in problems_data:
-        p = Problem(
-            problem_key=p_data["key"],
-            title=p_data["title"],
-            target_function=p_data["func"]
-        )
-        db.add(p)
-        db.flush()
+    for p_data in problems:
+        test_cases_data = p_data.pop("test_cases")
+        problem = Problem(**p_data)
+        db.add(problem)
+        db.commit()
+        db.refresh(problem)
         
-        for c in p_data["cases"]:
-            tc = TestCase(
-                problem_id=p.id,
-                inputs=json.dumps(c["i"]),
-                expected=str(c["o"]).lower() if isinstance(c["o"], bool) else str(c["o"])
-            )
-            db.add(tc)
-
-    db.commit()
+        for tc in test_cases_data:
+            test_case = TestCase(problem_id=problem.id, **tc)
+            db.add(test_case)
+        db.commit()
+        
+    print("Database seeded successfully!")
     db.close()
-    print("🚀 Seeded 10 problems successfully!")
 
 if __name__ == "__main__":
-    seed_database()
+    seed_db()

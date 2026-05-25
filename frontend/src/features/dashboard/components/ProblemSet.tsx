@@ -1,9 +1,31 @@
-import { CheckCircle2, Circle } from 'lucide-react';
-import { PROBLEMS } from '../../../constants/problems';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { CheckCircle2, Circle, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useProblems } from '../../../hooks/useProblems';
 
-export function ProblemSet() {
+interface ProblemSetProps {
+  onProblemSelect?: () => void;
+  currentProblemId?: number;
+}
+
+export const ProblemSet: React.FC<ProblemSetProps> = ({ onProblemSelect, currentProblemId }) => {
   const navigate = useNavigate();
+  const { problems, loading, error } = useProblems();
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
+  if (loading) return <div className="p-8 text-center text-text-muted">Loading problems...</div>;
+  if (error) return <div className="p-8 text-center text-rose-500">Failed to load problems: {error}</div>;
+
+  const totalPages = Math.ceil((problems?.length || 0) / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const currentProblems = problems.slice(startIndex, startIndex + itemsPerPage);
+
+  const handleProblemClick = (id: number) => {
+    navigate(`/problem/${id}`);
+    if (onProblemSelect) onProblemSelect();
+  };
+
   return (
     <div className="bg-bg-panel border border-border-muted rounded-2xl p-6 shadow-lg">
       <h2 className="text-text-base font-semibold text-lg mb-6">Problems</h2>
@@ -28,7 +50,7 @@ export function ProblemSet() {
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto min-h-[400px]">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-border-muted text-text-dim">
@@ -39,13 +61,14 @@ export function ProblemSet() {
             </tr>
           </thead>
           <tbody>
-            {PROBLEMS.slice(0, 5).map((prob, idx) => {
-              const isSolved = idx === 1; 
+            {currentProblems.map((prob) => {
+              const isSolved = false; 
+              const isCurrent = prob.id === currentProblemId;
               return (
                 <tr 
                   key={prob.id}
-                  onClick={() => navigate(`/problem/${prob.id}`)}
-                  className="border-b border-border-muted hover:bg-bg-hover transition-colors cursor-pointer group"
+                  onClick={() => handleProblemClick(prob.id)}
+                  className={`border-b border-border-muted hover:bg-bg-hover transition-colors cursor-pointer group ${isCurrent ? 'bg-accent-primary/10 border-l-4 border-l-accent-primary' : ''}`}
                 >
                   <td className="py-4 px-4 text-center">
                     {isSolved ? (
@@ -75,6 +98,28 @@ export function ProblemSet() {
           </tbody>
         </table>
       </div>
+
+      {totalPages > 1 && (
+        <div className="flex justify-center items-center gap-4 mt-6">
+          <button 
+            disabled={currentPage === 1}
+            onClick={() => setCurrentPage(p => p - 1)}
+            className="p-2 rounded-lg border border-border-subtle bg-bg-panel text-text-muted hover:bg-bg-hover hover:text-text-base disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <span className="text-text-muted text-sm font-medium">
+            Page {currentPage} of {totalPages}
+          </span>
+          <button 
+            disabled={currentPage === totalPages}
+            onClick={() => setCurrentPage(p => p + 1)}
+            className="p-2 rounded-lg border border-border-subtle bg-bg-panel text-text-muted hover:bg-bg-hover hover:text-text-base disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

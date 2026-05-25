@@ -81,97 +81,122 @@ class Main {{
 #include <string.h>
 #include <stdbool.h>
 """
-        # Hardcoded drivers for the 10 specific problems in C
-        if function_name == "twoSum":
+        if function_name == "two_sum":
             items = ", ".join(str(x) for x in inputs[0])
             suffix = f"""
 int main() {{
     int nums[] = {{{items}}};
     int returnSize;
-    int* res = twoSum(nums, {len(inputs[0])}, {inputs[1]}, &returnSize);
+    int* res = two_sum(nums, {len(inputs[0])}, {inputs[1]}, &returnSize);
     if(res) {{ printf("[%d, %d]\\n", res[0], res[1]); free(res); }}
     return 0;
 }}
 """
-        elif function_name == "reverseString":
+        elif function_name == "fizz_buzz":
             suffix = f"""
 int main() {{
-    char* res = reverseString("{inputs[0]}");
-    printf("%s\\n", res);
-    free(res);
-    return 0;
-}}
-"""
-        elif function_name == "isPalindrome":
-            suffix = f"""
-int main() {{
-    bool res = isPalindrome({inputs[0]});
-    printf(res ? "true\\n" : "false\\n");
-    return 0;
-}}
-"""
-        elif function_name == "isValid":
-            suffix = f"""
-int main() {{
-    bool res = isValid("{inputs[0]}");
-    printf(res ? "true\\n" : "false\\n");
-    return 0;
-}}
-"""
-        elif function_name == "romanToInt":
-            suffix = f"""
-int main() {{
-    int res = romanToInt("{inputs[0]}");
-    printf("%d\\n", res);
-    return 0;
-}}
-"""
-        elif function_name == "searchInsert":
-            items = ", ".join(str(x) for x in inputs[0])
-            suffix = f"""
-int main() {{
-    int nums[] = {{{items}}};
-    int res = searchInsert(nums, {len(inputs[0])}, {inputs[1]});
-    printf("%d\\n", res);
-    return 0;
-}}
-"""
-        elif function_name == "lengthOfLastWord":
-            suffix = f"""
-int main() {{
-    int res = lengthOfLastWord("{inputs[0]}");
-    printf("%d\\n", res);
-    return 0;
-}}
-"""
-        elif function_name == "plusOne":
-            items = ", ".join(str(x) for x in inputs[0])
-            suffix = f"""
-int main() {{
-    int digits[] = {{{items}}};
     int returnSize;
-    int* res = plusOne(digits, {len(inputs[0])}, &returnSize);
+    char** res = fizz_buzz({inputs[0]}, &returnSize);
     printf("[");
-    for(int i=0; i<returnSize; i++) {{ printf("%d", res[i]); if(i!=returnSize-1) printf(", "); }}
+    for(int i=0; i<returnSize; i++) {{ printf("\\"%s\\"", res[i]); if(i!=returnSize-1) printf(", "); free(res[i]); }}
     printf("]\\n");
     free(res);
     return 0;
 }}
 """
-        elif function_name == "strStr":
+        elif function_name == "reverse_string":
             suffix = f"""
 int main() {{
-    int res = strStr("{inputs[0]}", "{inputs[1]}");
+    char* res = reverse_string("{inputs[0]}");
+    printf("%s\\n", res);
+    free(res);
+    return 0;
+}}
+"""
+        elif function_name == "is_even":
+            suffix = f"""
+int main() {{
+    bool res = is_even({inputs[0]});
+    printf(res ? "true\\n" : "false\\n");
+    return 0;
+}}
+"""
+        elif function_name == "multiply_two":
+            suffix = f"""
+int main() {{
+    int res = multiply_two({inputs[0]});
     printf("%d\\n", res);
     return 0;
 }}
 """
-        elif function_name == "singleNumber":
+        elif function_name == "area":
+            suffix = f"""
+int main() {{
+    int res = area({inputs[0]}, {inputs[1]});
+    printf("%d\\n", res);
+    return 0;
+}}
+"""
+        elif function_name == "is_positive":
+            suffix = f"""
+int main() {{
+    bool res = is_positive({inputs[0]});
+    printf(res ? "true\\n" : "false\\n");
+    return 0;
+}}
+"""
+        elif function_name == "string_length":
+            suffix = f"""
+int main() {{
+    int res = string_length("{inputs[0]}");
+    printf("%d\\n", res);
+    return 0;
+}}
+"""
+        elif function_name == "sum_array":
             items = ", ".join(str(x) for x in inputs[0])
             suffix = f"""
 int main() {{
     int nums[] = {{{items}}};
-    int res = singleNumber(nums, {len(inputs[0])});
+    int res = sum_array(nums, {len(inputs[0])});
+    printf("%d\\n", res);
+    return 0;
+}}
+"""
+        elif function_name == "find_max":
+            items = ", ".join(str(x) for x in inputs[0])
+            suffix = f"""
+int main() {{
+    int nums[] = {{{items}}};
+    int res = find_max(nums, {len(inputs[0])});
+    printf("%d\\n", res);
+    return 0;
+}}
+"""
+        elif function_name == "subtract":
+            suffix = f"""
+int main() {{
+    int res = subtract({inputs[0]}, {inputs[1]});
+    printf("%d\\n", res);
+    return 0;
+}}
+"""
+        elif function_name == "get_first":
+            items = ", ".join(str(x) for x in inputs[0])
+            suffix = f"""
+int main() {{
+    int nums[] = {{{items}}};
+    int res = get_first(nums, {len(inputs[0])});
+    printf("%d\\n", res);
+    return 0;
+}}
+"""
+        elif function_name == "get_last":
+            items = ", ".join(str(x) for x in inputs[0])
+            suffix = f"""
+int main() {{
+    int nums[] = {{{items}}};
+    int res = get_last(nums, {len(inputs[0])});
     printf("%d\\n", res);
     return 0;
 }}

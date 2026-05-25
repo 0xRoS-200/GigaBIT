@@ -1,23 +1,40 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './contexts/ThemeContext';
+import { AuthProvider } from './contexts/AuthContext';
 import { LandingPage } from './features/landing/LandingPage';
-import { Dashboard } from './features/dashboard/Dashboard';
+import { DashboardLayout } from './features/dashboard/DashboardLayout';
+import { MainDashboardView } from './features/dashboard/MainDashboardView';
+import { ProblemsView } from './features/dashboard/ProblemsView';
+import { StatsView } from './features/dashboard/StatsView';
+import { HackathonView } from './features/dashboard/HackathonView';
 import { Workspace } from './features/workspace/Workspace';
+import { AdminProblemsPage } from './features/admin/AdminProblemsPage';
+import { AuthPage } from './features/auth/AuthPage';
+import { RequireAuth } from './components/auth/RequireAuth';
 
 import './App.css';
 
 export default function App() {
   return (
     <ThemeProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/auth" element={<AuthPage />} />
 
-          <Route path="/dashboard" element={<Dashboard />} />
-          
-          <Route path="/problem/:id" element={<Workspace />} />
-        </Routes>
-      </BrowserRouter>
+            <Route element={<RequireAuth><DashboardLayout /></RequireAuth>}>
+              <Route path="/dashboard" element={<MainDashboardView />} />
+              <Route path="/problems" element={<ProblemsView />} />
+              <Route path="/stats" element={<StatsView />} />
+              <Route path="/hackathon" element={<HackathonView />} />
+            </Route>
+
+            <Route path="/problem/:id" element={<RequireAuth><Workspace /></RequireAuth>} />
+            <Route path="/admin" element={<RequireAuth><AdminProblemsPage /></RequireAuth>} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
     </ThemeProvider>
   );
 }
