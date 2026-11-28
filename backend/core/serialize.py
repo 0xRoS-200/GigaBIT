@@ -17,6 +17,7 @@ def serialize_problem(p: Problem) -> dict:
         "starter_code": p.starter_code,
         "solution_code": p.solution_code,
         "companies": p.companies or "[]",
+        "collections": p.collections or "[]",
         "status": p.status or "published",
         "test_cases_count": len(p.test_cases),
     }

@@ -6,6 +6,7 @@ _NEW_COLUMNS = {
     "problems": [
         ("companies", "VARCHAR DEFAULT '[]'"),
         ("status", "VARCHAR DEFAULT 'published'"),
+        ("collections", "VARCHAR DEFAULT '[]'"),
     ],
 }
 

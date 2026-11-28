@@ -1,7 +1,13 @@
 import json
-from sqlalchemy import Column, Integer, String, ForeignKey, Float
+from datetime import datetime, timezone
+from sqlalchemy import Boolean, Column, DateTime, Integer, String, ForeignKey, Float
 from sqlalchemy.orm import relationship
 from database.connection import Base
+
+
+def utcnow() -> datetime:
+    """Naive UTC, the one time convention for every DateTime column."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 class User(Base):
     __tablename__ = "users"
@@ -39,6 +45,7 @@ class Problem(Base):
     starter_code = Column(String, default="{}") # JSON string of lang:code
     solution_code = Column(String, default="{}") # JSON string of lang:code
     companies = Column(String, default="[]") # JSON string array of company-style labels
+    collections = Column(String, default="[]") # JSON string array of study-list names, e.g. ["Blind 75"]
     status = Column(String, default="published") # "published" or "draft" (AI-generated, awaiting review)
 
     # Relationship link to child test cases
@@ -60,3 +67,62 @@ class TestCase(Base):
     expected = Column(String, nullable=False)    # Raw expected answer string like "8"
 
     problem = relationship("Problem", back_populates="test_cases")
+
+
+
+class UserSolve(Base):
+    """The first time a user fully solved a problem: drives solved ticks, list progress and one-time scoring."""
+    __tablename__ = "user_solves"
+
+    user_id = Column(String, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    problem_id = Column(Integer, ForeignKey("problems.id", ondelete="CASCADE"), primary_key=True)
+    solved_at = Column(DateTime, default=utcnow, nullable=False)
+
+
+class Hackathon(Base):
+    """A timed contest: a fixed set of problems solved inside a time window, ranked on a leaderboard."""
+    __tablename__ = "hackathons"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String, nullable=False)
+    description = Column(String, default="")
+    starts_at = Column(DateTime, nullable=False)
+    ends_at = Column(DateTime, nullable=False)
+    created_by = Column(String, nullable=True)
+
+    problems = relationship("HackathonProblem", cascade="all, delete-orphan", order_by="HackathonProblem.position")
+    participants = relationship("HackathonParticipant", cascade="all, delete-orphan")
+    submissions = relationship("HackathonSubmission", cascade="all, delete-orphan")
+
+
+class HackathonProblem(Base):
+    __tablename__ = "hackathon_problems"
+
+    id = Column(Integer, primary_key=True)
+    hackathon_id = Column(Integer, ForeignKey("hackathons.id", ondelete="CASCADE"), nullable=False, index=True)
+    problem_id = Column(Integer, ForeignKey("problems.id", ondelete="CASCADE"), nullable=False)
+    position = Column(Integer, default=0)
+    points = Column(Integer, default=100)
+
+    problem = relationship("Problem")
+
+
+class HackathonParticipant(Base):
+    __tablename__ = "hackathon_participants"
+
+    hackathon_id = Column(Integer, ForeignKey("hackathons.id", ondelete="CASCADE"), primary_key=True)
+    user_id = Column(String, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    joined_at = Column(DateTime, default=utcnow, nullable=False)
+
+    user = relationship("User")
+
+
+class HackathonSubmission(Base):
+    __tablename__ = "hackathon_submissions"
+
+    id = Column(Integer, primary_key=True)
+    hackathon_id = Column(Integer, ForeignKey("hackathons.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(String, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    problem_id = Column(Integer, ForeignKey("problems.id", ondelete="CASCADE"), nullable=False)
+    passed = Column(Boolean, default=False, nullable=False)
+    submitted_at = Column(DateTime, default=utcnow, nullable=False)

@@ -5,10 +5,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session, joinedload
 
 from database.connection import get_db, engine, Base
-from database.models import Problem, TestCase, User
+from database.models import HackathonProblem, HackathonSubmission, Problem, TestCase, User, UserSolve
 from schemas.problem import ProblemCreate
 from database.migrate import ensure_columns
 from routers.ai import router as ai_router
+from routers.hackathons import router as hackathons_router, check_contest_submission, record_contest_submission
 from core.serialize import serialize_problem
 from schemas.user import UserCreate, UserLogin, Token, UserResponse, ProfileUpdate
 from core.driver import generate_driver
@@ -27,6 +28,7 @@ resend.api_key = os.getenv("RESEND_API_KEY", "")
 
 app = FastAPI(title="PlayLogix Hybrid Engine API")
 app.include_router(ai_router)
+app.include_router(hackathons_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -41,7 +43,8 @@ async def process_candidate_submission(
     problem_key: str = Form(...),
     language: str = Form(...),
     user_code: Optional[str] = Form(None),                 
-    code_file: Optional[UploadFile] = File(None),          
+    code_file: Optional[UploadFile] = File(None),
+    hackathon_id: Optional[int] = Form(None),
     db: Session = Depends(get_db),
     current_user: User = Depends(rate_limit("evaluate", 30, 60))
 ):
@@ -65,6 +68,8 @@ async def process_candidate_submission(
     problem = db.query(Problem).filter(Problem.problem_key == problem_key).first()
     if not problem or (problem.status == "draft" and current_user.role != "admin"):
         raise HTTPException(status_code=404, detail=f"Challenge key '{problem_key}' not discovered.")
+
+    contest = check_contest_submission(db, hackathon_id, current_user, problem) if hackathon_id is not None else None
 
     from concurrent.futures import ThreadPoolExecutor
 
@@ -104,10 +109,17 @@ async def process_candidate_submission(
 
     pass_percentage = (total_passed / len(problem.test_cases)) * 100 if len(problem.test_cases) > 0 else 0
 
+    if contest is not None:
+        record_contest_submission(db, contest, current_user, problem, passed=pass_percentage == 100)
+
     if pass_percentage == 100:
-        current_user.questions_solved += 1
-        current_user.score += 100 # Arbitrary 100 points per problem
-        db.commit()
+        # Points and the solved tick are awarded once per problem, however often it is resubmitted.
+        already = db.query(UserSolve).filter(UserSolve.user_id == current_user.id, UserSolve.problem_id == problem.id).first()
+        if not already:
+            db.add(UserSolve(user_id=current_user.id, problem_id=problem.id))
+            current_user.questions_solved += 1
+            current_user.score += 100 # Arbitrary 100 points per problem
+            db.commit()
 
     return {
         "problem_title": problem.title,
@@ -208,6 +220,9 @@ async def delete_problem(problem_id: int, db: Session = Depends(get_db), current
     if not problem:
         raise HTTPException(status_code=404, detail="Problem not found")
     
+    # Rows that point at this problem go first, so Postgres foreign keys never block the delete.
+    for model in (HackathonProblem, HackathonSubmission, UserSolve):
+        db.query(model).filter(model.problem_id == problem.id).delete()
     db.delete(problem)
     db.commit()
     return {"message": "Problem deleted successfully"}
