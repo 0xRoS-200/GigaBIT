@@ -1,0 +1,7 @@
+# Local development only: publishes Judge0 on localhost:2358 so a backend run with uvicorn can reach it.
+# Use together with docker-compose.yml, and start only the Judge0 services:
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d db redis server workers
+services:
+  server:
+    ports:
+      - "127.0.0.1:2358:2358"
