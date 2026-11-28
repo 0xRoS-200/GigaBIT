@@ -8,6 +8,16 @@
 
 The backend and Judge0 share the VM. Judge0 publishes no ports, so only the API can reach it and it needs no tunnel or auth token. The backend is not on Vercel because `/api/evaluate` waits on Judge0 for up to a minute, longer than Vercel's serverless limits.
 
+## Quick setup (recommended)
+
+Create the VM (step 1 below) and a DuckDNS name (step 2), then SSH in and paste one command:
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/techwros-200/PlayLogix/playlogix-rebrand-and-deploy/deploy/setup-vm.sh)
+```
+
+It installs Docker, fetches the code, asks for your keys (secrets are not shown as you type), generates the Judge0 passwords, registers the DuckDNS boot update, starts everything, and prints the API URL to use as `VITE_API_URL` on Vercel. Run it again after Vercel deploys to set `CORS_ORIGINS`; press Enter on any prompt to keep its saved value. Steps 3 and 4 below are what it automates.
+
 ## 1. Create the VM
 
 Use credits from the GitHub Student Developer Pack (DigitalOcean droplet, Azure VM, or any provider).
