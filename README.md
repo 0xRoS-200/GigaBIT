@@ -23,12 +23,20 @@
 
 - **Hackathons:** admins create a timed contest (title, start and end, a set of problems). Users join, solve the problems inside the window, and climb a live leaderboard ranked by points, then total time (each wrong submission adds 5 minutes). Problems stay hidden until the contest starts. Only **Submit** counts toward a contest; **Run** never does.
 - **Lists:** study lists (for example Blind 75) and company lists, each with your solved progress. Company names show a small logo.
-- **Complexity tab:** Big-O analysis of your solution from Gemini.
-- **Generate problems (admin):** Gemini writes company-style problems; each reference solution is verified in Judge0 before it is saved as a draft for review.
+- **Complexity tab:** Big-O analysis of your solution from an AI service (GitHub Models, Gemini or any OpenAI-style API).
+- **Generate problems (admin):** the AI writes company-style problems; each reference solution is verified in Judge0 before it is saved as a draft for review.
+
+### Choosing the AI service
+
+Set `LLM_PROVIDER` in `backend/.env`:
+
+- `github` (free with a GitHub account): create a fine-grained token at github.com/settings/personal-access-tokens with the **Models: read** permission and set `GITHUB_MODELS_TOKEN`. Run `python list_models.py` to see the model ids for `LLM_MODEL` (default `openai/gpt-4.1-mini`). Free limits are small and per day, so large runs may need more than one day.
+- `gemini`: set `GEMINI_API_KEY` (and `GEMINI_MODEL`).
+- `openai`: any OpenAI-style service such as Groq or OpenRouter: set `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL`.
 
 ### Filling the Blind 75 list
 
-Add `GEMINI_API_KEY` to `backend/.env`, start everything with `./dev.sh`, then:
+Set up an AI service in `backend/.env` (see below), start everything with `./dev.sh`, then:
 
 ```bash
 cd backend && source .venv/bin/activate
@@ -36,7 +44,7 @@ python generate_lists.py blind75 --limit 10     # next 10 problems, saved as hid
 python generate_lists.py blind75 --publish      # or publish straight away
 ```
 
-Each problem is verified in Judge0 first; the script retries on rate limits, stops cleanly if Gemini or Judge0 is down, and resumes where it stopped. Review drafts under Admin and publish them.
+Each problem is verified in Judge0 first; the script retries on rate limits, stops cleanly if the AI service (or its daily limit) or Judge0 is unavailable, and resumes where it stopped. Review drafts under Admin and publish them.
 
 ## 🛠️ Technology Stack
 

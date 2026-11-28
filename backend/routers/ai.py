@@ -8,7 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from config.settings import settings
-from core.gemini import generate_json
+from core.llm import generate_json
 from core.problem_generator import generate_and_save
 from core.ratelimit import rate_limit
 from core.security import get_current_user

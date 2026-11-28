@@ -81,7 +81,16 @@ main() {
   ask "$BE" SUPABASE_URL      "Supabase URL (https://xxxx.supabase.co)"
   ask "$BE" SUPABASE_ANON_KEY "Supabase anon / publishable key" secret
   ask "$BE" DATABASE_URL      "Supabase Session-pooler connection string" secret
-  ask "$BE" GEMINI_API_KEY    "Gemini API key (Enter to skip the AI features)" secret
+  [ -n "$(get_env "$BE" LLM_PROVIDER)" ] || set_env "$BE" LLM_PROVIDER github
+  ask "$BE" LLM_PROVIDER      "AI service: github (free), gemini or openai"
+  case "$(get_env "$BE" LLM_PROVIDER)" in
+    gemini) ask "$BE" GEMINI_API_KEY "Gemini API key (Enter to skip the AI features)" secret ;;
+    openai)
+      ask "$BE" LLM_BASE_URL "OpenAI-style base URL (for example https://api.groq.com/openai/v1)"
+      ask "$BE" LLM_API_KEY  "API key" secret
+      ask "$BE" LLM_MODEL    "Model name" ;;
+    *) ask "$BE" GITHUB_MODELS_TOKEN "GitHub token with Models: read (Enter to skip the AI features)" secret ;;
+  esac
   ask "$BE" CORS_ORIGINS      "Your Vercel URL (leave blank for now, run this script again after Vercel deploys)"
 
   # Judge0's database and queue passwords: generate them once, never reuse the example values.

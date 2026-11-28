@@ -27,7 +27,7 @@ export function ComplexityTab({ problem, code, language }: Props) {
         <AppleButton size="sm" disabled={loading || !code.trim()} onClick={() => analyze(code, language, problem.problem_key)}>
           {loading ? 'Analyzing…' : result ? 'Analyze again' : 'Analyze complexity'}
         </AppleButton>
-        <span className="text-xs text-[var(--text-dim)]">Big-O estimate from Gemini. It can be wrong, so treat it as a guide.</span>
+        <span className="text-xs text-[var(--text-dim)]">Big-O estimate from AI. It can be wrong, so treat it as a guide.</span>
       </div>
 
       {error && <p className="m-0 text-sm text-rose-500">{error}</p>}

@@ -7,7 +7,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from core.driver import generate_driver
-from core.gemini import generate_json
+from core.llm import generate_json
 from core.judge import JUDGE_OFFLINE, evaluate_against_sandbox
 from database.models import Problem, TestCase
 
@@ -124,10 +124,10 @@ def generate_and_save(
     collections: Optional[list] = None,
     status: str = "draft",
 ) -> dict:
-    """Ask Gemini for problems, check each one's reference solution against its own tests in Judge0, and
+    """Ask the AI for problems, check each one's reference solution against its own tests in Judge0, and
     save only the ones that pass. Returns {"created": [...], "rejected": [...]}.
 
-    Raises HTTPException when Gemini or Judge0 is unavailable (so callers can stop instead of looping)."""
+    Raises HTTPException when the AI service or Judge0 is unavailable (so callers can stop instead of looping)."""
     raw = generate_json(_GENERATE_SYSTEM, build_prompt(difficulty, count, company, topic), _GENERATE_SCHEMA, temperature=0.7).get("problems", [])
 
     created, rejected = [], []

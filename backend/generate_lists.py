@@ -1,10 +1,10 @@
-"""Fill a study list with Gemini-written problems, each checked in Judge0 before it is saved.
+"""Fill a study list with AI-written problems, each checked in Judge0 before it is saved.
 
     python generate_lists.py blind75                 # generate everything as hidden drafts
     python generate_lists.py blind75 --limit 10      # only the next 10 not yet done
     python generate_lists.py blind75 --publish       # save as published instead of drafts
 
-Needs GEMINI_API_KEY in backend/.env and Judge0 running (./dev.sh from the project root).
+Needs an AI service configured in backend/.env (LLM_PROVIDER plus its key) and Judge0 running (./dev.sh).
 Progress is kept in data/lists/<name>.progress.json, so an interrupted run resumes where it stopped.
 """
 import argparse
@@ -54,6 +54,7 @@ def main() -> int:
                 break
             label = f"[{index + 1}/{len(spec['items'])}] {item['topic'][:70]}"
             saved = False
+            limited = 0
             for attempt in range(1, ATTEMPTS_PER_ITEM + 1):
                 try:
                     result = generate_and_save(
@@ -61,7 +62,8 @@ def main() -> int:
                         collections=[spec["name"]], status=status,
                     )
                 except HTTPException as e:
-                    if e.status_code == 429:  # Gemini rate limit: wait and try the same item again
+                    if e.status_code == 429:  # rate limit: wait and try the same item again
+                        limited += 1
                         print(f"{label}: rate limited, waiting 30s")
                         time.sleep(30)
                         continue
@@ -72,6 +74,11 @@ def main() -> int:
                     saved = True
                     break
                 print(f"{label}: rejected ({result['rejected'][0]['reason'] if result['rejected'] else 'nothing returned'}), attempt {attempt}")
+            if not saved and limited == ATTEMPTS_PER_ITEM:
+                # Every attempt hit the rate limit (for example a free daily cap): the problem is fine, the quota is
+                # used up. Stop without marking it failed, so the next run picks up exactly here.
+                print(f"{label}: still rate limited, stopping. Run again later; progress is saved.")
+                return 3
             progress["done" if saved else "failed"].append(index)
             progress_path.write_text(json.dumps(progress))
             made += 1 if saved else 0

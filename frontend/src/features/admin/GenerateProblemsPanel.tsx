@@ -48,7 +48,7 @@ export function GenerateProblemsPanel({ onDone }: Props) {
     <form onSubmit={handleGenerate} className="bg-bg-panel border border-border-muted rounded-2xl p-6 shadow-sm mb-8 space-y-4">
       <div className="flex items-center gap-2">
         <Sparkles className="w-5 h-5 text-accent-primary" />
-        <h2 className="text-lg font-semibold text-text-base m-0">Generate with Gemini</h2>
+        <h2 className="text-lg font-semibold text-text-base m-0">Generate with AI</h2>
       </div>
       <p className="text-sm text-text-muted m-0">
         Creates company-style problems as drafts. Each reference solution is run against its own test cases in the judge first, and only problems that pass are saved. Review a draft, then publish it.
@@ -80,7 +80,7 @@ export function GenerateProblemsPanel({ onDone }: Props) {
           {result.rejected.map((p, i) => (
             <p key={i} className="m-0 text-amber-500">Rejected “{p.title}”: {p.reason}</p>
           ))}
-          {result.created.length === 0 && result.rejected.length === 0 && <p className="m-0 text-text-muted">Gemini returned nothing.</p>}
+          {result.created.length === 0 && result.rejected.length === 0 && <p className="m-0 text-text-muted">The AI returned nothing.</p>}
         </div>
       )}
     </form>

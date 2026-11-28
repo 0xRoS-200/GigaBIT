@@ -100,10 +100,13 @@ Under Authentication, URL Configuration, set the Site URL to the Vercel URL and 
 
 The first user to sign in becomes `admin`. To promote someone else, run this in the Supabase SQL editor: `update users set role = 'admin' where email = 'person@example.com';`. Do not use `backend/set_admin.py` for this: it promotes every user and only works on the local SQLite file.
 
-## Gemini features
+## AI features
+
+Choose the service with `LLM_PROVIDER` in `backend/.env`: `github` (GitHub Models, free with a GitHub account, needs `GITHUB_MODELS_TOKEN` with the Models: read permission), `gemini` (`GEMINI_API_KEY`) or `openai` (any OpenAI-style API: `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`). Free tiers have small daily limits.
+
 
 - **Complexity tab** in the problem workspace calls `POST /api/analyze` (10 per minute per user, cached by code).
-- **Generate with Gemini** on the admin page calls `POST /api/admin/generate-problems` (admin only, 5 per hour). Every generated problem's reference solution is run in Judge0 against its own test cases, and only passing problems are saved, as drafts. Publish a draft after reviewing it. Generated problems are company-style, not real interview questions, and currently ship Python starter code only.
+- **Generate with AI** on the admin page calls `POST /api/admin/generate-problems` (admin only, 5 per hour). Every generated problem's reference solution is run in Judge0 against its own test cases, and only passing problems are saved, as drafts. Publish a draft after reviewing it. Generated problems are company-style, not real interview questions, and currently ship Python starter code only.
 
 ## Running Judge0 on your own PC instead
 
