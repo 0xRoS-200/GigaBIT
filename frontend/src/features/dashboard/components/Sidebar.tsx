@@ -62,9 +62,9 @@ export function Sidebar({ isOpen, onClose, onOpenSettings }: SidebarProps) {
         >
           <PanelLeft className="w-5 h-5" />
         </button>
-        <Link to="/" className={`${hide} flex items-center gap-2 cursor-pointer no-underline hover:opacity-80 transition-opacity`}>
+        <Link to="/" title="PlayLogix home" className="flex items-center gap-2 cursor-pointer no-underline hover:opacity-80 transition-opacity">
           <img src="/logo.svg" alt="PlayLogix Logo" className="w-6 h-auto object-contain" />
-          <span className="text-text-base font-bold text-xl tracking-tight">PlayLogix</span>
+          <span className={`${hide} text-text-base font-bold text-xl tracking-tight`}>PlayLogix</span>
         </Link>
       </div>
 

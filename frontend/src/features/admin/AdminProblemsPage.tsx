@@ -4,6 +4,7 @@ import { ArrowLeft, Plus, Code2, CheckCircle2, ChevronRight } from 'lucide-react
 import './AdminProblemsPage.css';
 import { API_BASE, authHeaders } from '../../lib/api';
 import { GenerateProblemsPanel } from './GenerateProblemsPanel';
+import { useProblems } from '../../hooks/useProblems';
 
 interface TestCaseInput {
   inputs: string;
@@ -23,6 +24,7 @@ interface ProblemSummary {
 
 export const AdminProblemsPage: React.FC = () => {
   const navigate = useNavigate();
+  const { refetch: refreshPublicProblems } = useProblems();
   const [problems, setProblems] = useState<ProblemSummary[]>([]);
   const [selectedProblem, setSelectedProblem] = useState<ProblemSummary | null>(null);
   const [isCreating, setIsCreating] = useState(true);
@@ -51,6 +53,7 @@ export const AdminProblemsPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const fetchProblems = async () => {
+    void refreshPublicProblems();
     try {
       const res = await fetch(`${API_BASE}/api/admin/problems`, { headers: await authHeaders() });
       if (res.ok) {

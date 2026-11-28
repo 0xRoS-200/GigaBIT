@@ -13,6 +13,7 @@ import { ConsolePanel }  from '../console/ConsolePanel';
 import type { Problem, Submission } from '../../types';
 import { ProblemSet } from '../dashboard/components/ProblemSet';
 import { useProblems } from '../../hooks/useProblems';
+import { Loader } from '../../components/ui/Loader';
 
 const LANGUAGE_LABELS: Record<string, string> = {
   javascript: 'JavaScript',
@@ -29,7 +30,7 @@ function starterFor(problem: Problem, lang: string): string {
 export function Workspace() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { problems } = useProblems();
+  const { problems, loading: problemsLoading, error: problemsError, refetch } = useProblems();
   const problem = problems.find(p => p.id === Number(id));
   const isMobile = useMediaQuery('(max-width: 768px)');
 
@@ -119,11 +120,17 @@ export function Workspace() {
     }
   }, [loading, testResults, isSubmitAction, code, problem?.id, language, problem]);
 
+  if (problemsLoading) return <Loader fullScreen label="Loading problem…" />;
+
   if (!problem) {
     return (
-      <div className="flex h-screen items-center justify-center flex-col text-text-base">
-        <h1 className="text-2xl font-bold mb-4">Problem Not Found</h1>
-        <button onClick={() => navigate('/')} className="px-4 py-2 bg-blue-600 rounded">Go to Dashboard</button>
+      <div className="flex h-screen items-center justify-center flex-col gap-3 text-text-base">
+        <h1 className="text-2xl font-bold">{problemsError ? 'Could not load problems' : 'Problem Not Found'}</h1>
+        {problemsError && <p className="text-text-muted text-sm m-0">{problemsError}</p>}
+        <div className="flex gap-3 mt-2">
+          {problemsError && <button onClick={() => void refetch()} className="px-4 py-2 rounded-lg bg-accent-primary text-white font-semibold cursor-pointer">Try again</button>}
+          <button onClick={() => navigate('/dashboard')} className="px-4 py-2 rounded-lg border border-border-muted cursor-pointer">Go to Dashboard</button>
+        </div>
       </div>
     );
   }

@@ -4,6 +4,7 @@ import { CheckCircle2, Circle, ChevronLeft, ChevronRight, Bookmark } from 'lucid
 import { useProblems } from '../../../hooks/useProblems';
 import { useSavedProblems } from '../../../hooks/useSavedProblems';
 import { GlassTabs } from '../../../components/liquid-glass';
+import { Loader } from '../../../components/ui/Loader';
 
 type Level = 'All' | 'Easy' | 'Medium' | 'Hard';
 
@@ -27,7 +28,7 @@ export const ProblemSet: React.FC<ProblemSetProps> = ({ onProblemSelect, current
   const [requestedPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
-  if (loading) return <div className="p-8 text-center text-text-muted">Loading problems...</div>;
+  if (loading) return <Loader label="Loading problems…" />;
   if (error) return <div className="p-8 text-center text-rose-500">Failed to load problems: {error}</div>;
 
   const totalPages = Math.ceil((problems?.length || 0) / itemsPerPage);

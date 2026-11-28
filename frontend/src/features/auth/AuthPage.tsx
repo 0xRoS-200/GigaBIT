@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import { AppleButton } from '../../components/ui/AppleButton';
 import { GlassCard } from '../../components/liquid-glass';
@@ -146,9 +146,9 @@ export const AuthPage: React.FC = () => {
       <GlassCard live tint={0.55} className="z-10 relative w-full max-w-md px-10 py-12 flex flex-col items-center">
         
         <div className="mb-8 text-center w-full">
-          <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-orange-400/20 to-orange-900/20 flex items-center justify-center border border-orange-500/30 shadow-inner">
+          <Link to="/" aria-label="PlayLogix home" className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-orange-400/20 to-orange-900/20 flex items-center justify-center border border-orange-500/30 shadow-inner">
             <img src="/logo.svg" className="w-10 h-10 object-contain" alt="PlayLogix Logo" />
-          </div>
+          </Link>
           <h1 className="text-3xl font-black tracking-tight mb-2 text-white">
             Play<span className="text-orange-400">Logix</span>
           </h1>

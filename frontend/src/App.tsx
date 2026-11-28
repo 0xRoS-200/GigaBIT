@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider } from './contexts/AuthContext';
+import { ProblemsProvider } from './contexts/ProblemsContext';
 import { LandingPage } from './features/landing/LandingPage';
 import { DashboardLayout } from './features/dashboard/DashboardLayout';
 import { MainDashboardView } from './features/dashboard/MainDashboardView';
@@ -19,6 +20,7 @@ export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
+        <ProblemsProvider>
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<LandingPage />} />
@@ -36,6 +38,7 @@ export default function App() {
             <Route path="/admin" element={<RequireAuth><AdminProblemsPage /></RequireAuth>} />
           </Routes>
         </BrowserRouter>
+        </ProblemsProvider>
       </AuthProvider>
     </ThemeProvider>
   );
