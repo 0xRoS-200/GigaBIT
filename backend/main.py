@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session, joinedload
 from database.connection import get_db, engine, Base
 from database.models import HackathonProblem, HackathonSubmission, Problem, TestCase, User, UserSolve
 from schemas.problem import ProblemCreate
-from database.migrate import ensure_columns
+from database.migrate import init_schema
 from routers.ai import router as ai_router
 from routers.hackathons import router as hackathons_router, check_contest_submission, record_contest_submission
 from core.serialize import serialize_problem
@@ -21,8 +21,7 @@ import os
 import resend
 
 # Create all tables (useful for when we switch DBs)
-Base.metadata.create_all(bind=engine)
-ensure_columns(engine)
+init_schema(engine)
 
 resend.api_key = os.getenv("RESEND_API_KEY", "")
 

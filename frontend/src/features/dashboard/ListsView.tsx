@@ -61,6 +61,10 @@ export function ListsView() {
         />
       </div>
 
+      {kind === 'company' && groups.length > 0 && (
+        <p className="text-[11px] text-text-dim -mt-3 mb-5">Company labels show the style of question commonly practised for that company. They are not a record of real interviews.</p>
+      )}
+
       {groups.length === 0 ? (
         <div className="bg-bg-panel border border-border-muted rounded-2xl p-10 text-center text-text-muted text-sm">
           {kind === 'study' ? 'No study lists yet. They appear here once an admin adds them.' : 'No company lists yet. They appear here once company-style problems are published.'}

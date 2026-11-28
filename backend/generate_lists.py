@@ -16,7 +16,8 @@ from pathlib import Path
 from fastapi import HTTPException
 
 from core.problem_generator import generate_and_save
-from database.connection import SessionLocal
+from database.connection import SessionLocal, engine
+from database.migrate import init_schema
 
 DATA = Path(__file__).parent / "data" / "lists"
 ATTEMPTS_PER_ITEM = 3
@@ -42,6 +43,7 @@ def main() -> int:
     progress = load_progress(progress_path)
     status = "published" if args.publish else "draft"
 
+    init_schema(engine)
     db = SessionLocal()
     made = 0
     try:

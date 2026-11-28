@@ -1,5 +1,8 @@
 from sqlalchemy import inspect, text
 
+from database.connection import Base
+import database.models  # noqa: F401  (registers every table on Base)
+
 # Columns added after the first release. create_all() only creates missing tables, never missing
 # columns, so existing databases (SQLite or Postgres) get them added here, idempotently.
 _NEW_COLUMNS = {
@@ -24,3 +27,9 @@ def ensure_columns(engine) -> None:
                 # IF NOT EXISTS makes two instances starting together safe on Postgres.
                 guard = "IF NOT EXISTS " if engine.dialect.name == "postgresql" else ""
                 conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {guard}{name} {ddl}"))
+
+
+def init_schema(engine) -> None:
+    """Create missing tables and add columns introduced after the first release. Safe to call repeatedly."""
+    Base.metadata.create_all(bind=engine)
+    ensure_columns(engine)

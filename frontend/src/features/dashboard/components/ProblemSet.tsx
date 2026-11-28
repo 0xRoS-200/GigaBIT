@@ -72,7 +72,8 @@ export const ProblemSet: React.FC<ProblemSetProps> = ({ onProblemSelect, current
       </div>
 
       {companies.length > 0 && (
-        <div className="flex flex-wrap gap-2 mb-6" role="group" aria-label="Filter by company">
+        <div className="mb-6">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by company">
           {[null, ...companies].map((c) => (
             <button
               key={c ?? 'all'}
@@ -84,6 +85,8 @@ export const ProblemSet: React.FC<ProblemSetProps> = ({ onProblemSelect, current
               {c === null ? 'All companies' : <CompanyBadge name={c} />}
             </button>
           ))}
+        </div>
+        <p className="text-[11px] text-text-dim mt-2 mb-0">Company labels show the style of question commonly practised for that company. They are not a record of real interviews.</p>
         </div>
       )}
 
