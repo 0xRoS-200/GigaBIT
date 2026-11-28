@@ -2,8 +2,11 @@
 @import "./themes.css";
 @import "./hide-scrollbar.css";
 
+/* Tailwind `dark:` follows the selected theme, not the OS setting. */
+@custom-variant dark (&:where([data-appearance="dark"], [data-appearance="dark"] *));
+
 @theme {
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
   
   --color-bg-base: var(--bg-base);

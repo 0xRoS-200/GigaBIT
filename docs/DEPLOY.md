@@ -1,0 +1,89 @@
+# Deploying PlayLogix
+
+| Piece | Where |
+|---|---|
+| Frontend | Vercel (free) |
+| Backend, Judge0, HTTPS proxy | One Linux VM, run with Docker Compose (`deploy/`) |
+| Auth and database | Supabase |
+
+The backend and Judge0 share the VM. Judge0 publishes no ports, so only the API can reach it and it needs no tunnel or auth token. The backend is not on Vercel because `/api/evaluate` waits on Judge0 for up to a minute, longer than Vercel's serverless limits.
+
+## 1. Create the VM
+
+Use credits from the GitHub Student Developer Pack (DigitalOcean droplet, Azure VM, or any provider).
+
+- Ubuntu 22.04 or 24.04, x86, **2 vCPU and 4 GB RAM** at least. Judge0 is the heavy part.
+- It must be a full VM, not a container platform: Judge0 runs privileged and needs the host's cgroups.
+- Firewall: allow ports 22, 80 and 443 only.
+
+Install Docker:
+
+```bash
+curl -fsSL https://get.docker.com | sh
+```
+
+### On Google Cloud (Compute Engine)
+
+The free trial ($300, 90 days) needs a card for verification. In the console, Compute Engine, Create instance:
+
+- Machine type `e2-medium` (2 vCPU, 4 GB). The free `e2-micro` is too small for Judge0.
+- Boot disk: Ubuntu 22.04 or 24.04 LTS, 30 GB.
+- Firewall: tick Allow HTTP traffic and Allow HTTPS traffic.
+- Under VPC network, IP addresses, reserve the external IP as **static**, so it survives restarts.
+- Connect with the SSH button in the console, then continue below.
+
+## 2. A hostname for HTTPS
+
+The Vercel site is HTTPS, so the API must be too. Caddy gets a certificate automatically if a hostname points at the VM.
+
+- With a domain (the Student Pack includes a free one): add an A record, for example `api.yourdomain.me`, pointing to the VM's public IP.
+- Without one: use `<vm-ip>.sslip.io`, for example `203.0.113.10.sslip.io`. It resolves to that IP.
+
+## 3. Configure
+
+```bash
+git clone <your repo url> PlayLogix && cd PlayLogix
+
+cp backend/.env.example backend/.env
+cp deploy/judge0.conf.example deploy/judge0.conf
+cp deploy/.env.example deploy/.env
+```
+
+- `deploy/.env`: set `API_DOMAIN` to the hostname from step 2.
+- `deploy/judge0.conf`: change both passwords.
+- `backend/.env`: set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `DATABASE_URL` (Supabase Session pooler string), `GEMINI_API_KEY`, and `CORS_ORIGINS` to your Vercel URL, for example `https://playlogix.vercel.app`. Leave `JUDGE0_URL` alone: Compose points it at the internal Judge0 container.
+
+## 4. Start
+
+```bash
+cd deploy
+docker compose up -d --build
+docker compose ps
+```
+
+Open `https://<API_DOMAIN>/docs`. The first start takes a few minutes while images download and Caddy requests its certificate. If code execution fails, check `docker compose logs server workers`.
+
+Update later with `git pull && docker compose up -d --build`.
+
+## 5. Frontend on Vercel
+
+1. Import the repo and set the root directory to `frontend`. Framework preset: Vite.
+2. Environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_API_URL=https://<API_DOMAIN>` (no trailing slash).
+3. `vercel.json` already rewrites all routes to `index.html`, so deep links work.
+
+## 6. Supabase
+
+Under Authentication, URL Configuration, set the Site URL to the Vercel URL and add it to the redirect allow-list. If you do not want email confirmation, turn off Confirm email under Providers, Email.
+
+## 7. First admin
+
+The first user to sign in becomes `admin`. To promote someone else, run this in the Supabase SQL editor: `update users set role = 'admin' where email = 'person@example.com';`. Do not use `backend/set_admin.py` for this: it promotes every user and only works on the local SQLite file.
+
+## Gemini features
+
+- **Complexity tab** in the problem workspace calls `POST /api/analyze` (10 per minute per user, cached by code).
+- **Generate with Gemini** on the admin page calls `POST /api/admin/generate-problems` (admin only, 5 per hour). Every generated problem's reference solution is run in Judge0 against its own test cases, and only passing problems are saved, as drafts. Publish a draft after reviewing it. Generated problems are company-style, not real interview questions, and currently ship Python starter code only.
+
+## Running Judge0 on your own PC instead
+
+Not recommended for a public site, but possible: run the compose setup from the README locally, expose port 2358 with a Cloudflare Tunnel, and set `AUTHN_HEADER=X-Auth-Token` and `AUTHN_TOKEN=<random>` in `judge0.conf`. Set the same value as `JUDGE0_AUTH_TOKEN` on the backend and `JUDGE0_URL` to the tunnel URL. Code execution only works while the PC and tunnel are up; otherwise the API answers 503 "The code judge is offline".

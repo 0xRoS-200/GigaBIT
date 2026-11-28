@@ -7,7 +7,7 @@ load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
-    DATABASE_URL = "sqlite:///./gigabit.db"
+    DATABASE_URL = "sqlite:///./playlogix.db"
 
 # For SQLite, we need check_same_thread=False. For Postgres, we don't.
 if DATABASE_URL.startswith("sqlite"):

@@ -8,9 +8,11 @@ __pycache__/
 .venv/
 venv/
 env/
-gigabit.db
+playlogix.db
 
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+
+judge0.conf

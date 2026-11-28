@@ -1,16 +1,16 @@
 <div align="center">
-  <img src="frontend/public/bitlogo.png" alt="GigaBIT Logo" width="150" />
-  <h1>GigaBIT</h1>
+  <img src="frontend/public/logo.svg" alt="PlayLogix Logo" width="150" />
+  <h1>PlayLogix</h1>
   <p><strong>Hackathon Made Easy</strong></p>
 </div>
 
 ## 🌟 Overview
 
-**GigaBIT** is a modern, feature-rich platform designed to make organizing, managing, and participating in hackathons an absolute breeze. With a sleek dark-mode UI, it provides everything a hacker or organizer needs to ensure a seamless hackathon experience.
+**PlayLogix** is a modern, feature-rich platform designed to make organizing, managing, and participating in hackathons an absolute breeze. With a sleek dark-mode UI, it provides everything a hacker or organizer needs to ensure a seamless hackathon experience.
 
 ## 📸 Screenshots
 
-![GigaBIT Dashboard](docs/screenshot.png)
+![PlayLogix Dashboard](docs/screenshot.png)
 
 ## 🚀 Features
 
@@ -30,12 +30,21 @@
 - Node.js (v18+)
 - Python (3.9+)
 
+### Configuration
+
+Copy the example env files and fill in your Supabase values:
+```bash
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+```
+Set `JUDGE0_URL` in `backend/.env` if Judge0 isn't at `http://localhost:2358`.
+
 ### Installation
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/your-username/GigaBIT.git
-   cd GigaBIT
+   git clone https://github.com/your-username/PlayLogix.git
+   cd PlayLogix
    ```
 
 2. **Frontend Setup:**
@@ -54,6 +63,10 @@
    pip install -r requirements.txt
    uvicorn main:app --reload
    ```
+
+## 🚀 Deployment
+
+See [docs/DEPLOY.md](docs/DEPLOY.md) for hosting the frontend on Vercel, the backend on Render, and Judge0 on a VM or your own PC.
 
 ## ⚖️ Local Judge0 Setup Guide for WSL 2 (Cgroup v2 Fixes)
 

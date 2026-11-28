@@ -31,6 +31,9 @@ export interface Problem {
   examples: ProblemExample[];
   constraints: string[];
   key: string;
+  problem_key: string;
+  companies: string[];
+  status?: 'published' | 'draft';
   starterCode: Record<string, string>;
   solutionCode?: Record<string, string>;
 }

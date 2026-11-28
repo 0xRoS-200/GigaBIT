@@ -11,6 +11,11 @@ def from_base64(b64_str: str) -> str:
         return ""
     return base64.b64decode(b64_str.encode("utf-8")).decode("utf-8").strip()
 
+def _judge_headers() -> dict:
+    return {"X-Auth-Token": settings.JUDGE0_AUTH_TOKEN} if settings.JUDGE0_AUTH_TOKEN else {}
+
+JUDGE_OFFLINE = "JUDGE_OFFLINE"
+
 def evaluate_against_sandbox(final_code: str, language_key: str, expected_output: str) -> dict:
     submit_url = settings.JUDGE0_SUBMIT_URL
     result_url  = settings.JUDGE0_RESULT_URL
@@ -22,8 +27,16 @@ def evaluate_against_sandbox(final_code: str, language_key: str, expected_output
     }
 
     try:
-        resp = requests.post(f"{submit_url}?base64_encoded=true&wait=false", json=payload, timeout=30.0)
+        resp = requests.post(f"{submit_url}?base64_encoded=true&wait=false", json=payload, headers=_judge_headers(), timeout=30.0)
         res_json = resp.json()
+    except requests.exceptions.ConnectionError:
+        return {
+            "status": JUDGE_OFFLINE,
+            "is_correct": False,
+            "observed_output": "The code judge is offline. Try again later.",
+            "time_taken": "0 ms",
+            "memory_alloc": "0 KB"
+        }
     except requests.exceptions.Timeout:
         return {
             "status": "TIMEOUT",
@@ -42,7 +55,7 @@ def evaluate_against_sandbox(final_code: str, language_key: str, expected_output
         for _ in range(MAX_POLLS):
             time.sleep(POLL_DELAY)
             try:
-                poll_resp = requests.get(f"{result_url}/{token}?base64_encoded=true", timeout=5.0)
+                poll_resp = requests.get(f"{result_url}/{token}?base64_encoded=true", headers=_judge_headers(), timeout=5.0)
                 res_json = poll_resp.json()
             except requests.exceptions.Timeout:
                 continue

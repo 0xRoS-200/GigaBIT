@@ -5,8 +5,8 @@ interface Props {
 }
 
 export function TestcaseTab({ problem }: Props) {
-  const inputs = problem.examples.map((ex) => ({
-    label: `str (example ${ex.id})`,
+  const inputs = problem.examples.map((ex, i) => ({
+    label: `str (example ${ex.id ?? i + 1})`,
     value: ex.input,
   }));
 

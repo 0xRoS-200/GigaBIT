@@ -40,8 +40,8 @@ export function Topbar({ loading, onRun, onReset, onSubmit, onPrev, onNext, onOp
     >
       <div className="flex items-center gap-2 flex-1">
         <Link to="/" className="flex items-center gap-1.5 cursor-pointer select-none no-underline">
-          <img src="/bitlogo.png" alt="GigaBIT Logo" className="w-[18px] h-auto object-contain logo-glow" />
-          <span className="font-bold text-[14px] tracking-tight gradient-text">GigaBIT</span>
+          <img src="/logo.svg" alt="PlayLogix Logo" className="w-[18px] h-auto object-contain logo-glow" />
+          <span className="font-bold text-[14px] tracking-tight gradient-text">PlayLogix</span>
         </Link>
         <div className="w-px h-4 bg-[var(--border-subtle)] mx-1.5" />
         <nav className="flex items-center gap-0.5">

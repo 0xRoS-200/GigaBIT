@@ -1,6 +1,6 @@
 import re
 
-file_path = "c:/Users/offic/Desktop/Projects/GigaBIT/frontend/src/constants/problems.ts"
+file_path = "c:/Users/offic/Desktop/Projects/PlayLogix/frontend/src/constants/problems.ts"
 
 with open(file_path, "r", encoding="utf-8") as f:
     content = f.read()

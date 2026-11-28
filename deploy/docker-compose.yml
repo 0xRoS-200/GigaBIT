@@ -1,0 +1,83 @@
+# One VM runs everything the backend needs: the API, Judge0 and an HTTPS proxy.
+# Judge0 has no published ports, so it is reachable only by the API over the internal network.
+x-logging: &logging
+  logging:
+    driver: json-file
+    options:
+      max-size: 50m
+
+services:
+  caddy:
+    image: caddy:2
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - api
+    <<: *logging
+
+  api:
+    build: ../backend
+    restart: always
+    env_file: ../backend/.env
+    environment:
+      JUDGE0_URL: http://server:2358
+    depends_on:
+      - server
+    <<: *logging
+
+  db:
+    image: postgres:13.0
+    restart: always
+    env_file: judge0.conf
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    <<: *logging
+
+  redis:
+    image: redis:6.0
+    restart: always
+    env_file: judge0.conf
+    command: ["sh", "-c", "redis-server --requirepass \"$$REDIS_PASSWORD\""]
+    volumes:
+      - redis-data:/data
+    <<: *logging
+
+  server:
+    image: mrkushalsm/judge0:cgv2
+    restart: always
+    env_file: judge0.conf
+    privileged: true
+    volumes:
+      - ./judge0.conf:/judge0.conf:ro
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    depends_on:
+      - db
+      - redis
+    <<: *logging
+
+  workers:
+    image: mrkushalsm/judge0:cgv2
+    restart: always
+    command: ["./scripts/workers"]
+    cgroup: host
+    env_file: judge0.conf
+    privileged: true
+    volumes:
+      - ./judge0.conf:/judge0.conf:ro
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    depends_on:
+      - db
+      - redis
+    <<: *logging
+
+volumes:
+  caddy-data:
+  postgres-data:
+  redis-data:

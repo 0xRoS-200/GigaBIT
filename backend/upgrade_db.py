@@ -1,7 +1,7 @@
 import sqlite3
 
 def upgrade():
-    conn = sqlite3.connect('gigabit.db')
+    conn = sqlite3.connect('playlogix.db')
     c = conn.cursor()
     columns_to_add = [
         ("location", "VARCHAR"),

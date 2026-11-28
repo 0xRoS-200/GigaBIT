@@ -4,17 +4,20 @@ import type { EvalResult, Problem } from '../../types';
 import { PanelShell } from '../../components/layout/PanelShell';
 import { TestcaseTab } from './TestcaseTab';
 import { ResultTab } from './ResultTab';
+import { ComplexityTab } from './ComplexityTab';
 
-type Tab = 'testcase' | 'result';
+type Tab = 'testcase' | 'result' | 'complexity';
 
 interface Props {
   problem: Problem;
   loading: boolean;
   testResults: EvalResult | null;
+  code: string;
+  language: string;
   mountDelay?: number;
 }
 
-export function ConsolePanel({ problem, loading, testResults }: Props) {
+export function ConsolePanel({ problem, loading, testResults, code, language }: Props) {
   const [activeTab, setActiveTab]     = useState<Tab>('testcase');
   const [selectedCase, setSelectedCase] = useState(0);
   const [prevLoading, setPrevLoading] = useState(loading);
@@ -43,6 +46,7 @@ export function ConsolePanel({ problem, loading, testResults }: Props) {
         ? (allPassed ? 'green' as const : 'red' as const)
         : null,
     },
+    { id: 'complexity' as Tab, label: 'Complexity', icon: Terminal },
   ];
 
   return (
@@ -56,6 +60,8 @@ export function ConsolePanel({ problem, loading, testResults }: Props) {
         <div style={{ background: 'var(--bg-surface)', minHeight: '100%' }}>
           {activeTab === 'testcase' ? (
             <TestcaseTab problem={problem} />
+          ) : activeTab === 'complexity' ? (
+            <ComplexityTab problem={problem} code={code} language={language} />
           ) : (
             <ResultTab
               loading={loading}

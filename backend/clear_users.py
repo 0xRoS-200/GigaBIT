@@ -1,7 +1,7 @@
 import sqlite3
 
 def delete_all_users():
-    conn = sqlite3.connect('gigabit.db')
+    conn = sqlite3.connect('playlogix.db')
     c = conn.cursor()
     c.execute("DELETE FROM users")
     conn.commit()

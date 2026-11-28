@@ -10,7 +10,7 @@ import { ResizeHandle } from '../../components/ui/ResizeHandle';
 import { ProblemPanel }  from '../problem/ProblemPanel';
 import { EditorPanel }   from '../editor/EditorPanel';
 import { ConsolePanel }  from '../console/ConsolePanel';
-import type { Submission } from '../../types';
+import type { Problem, Submission } from '../../types';
 import { ProblemSet } from '../dashboard/components/ProblemSet';
 import { useProblems } from '../../hooks/useProblems';
 
@@ -22,6 +22,10 @@ const LANGUAGE_LABELS: Record<string, string> = {
   c: 'C'
 };
 
+function starterFor(problem: Problem, lang: string): string {
+  return problem.starterCode?.[lang] ?? `// No starter code for ${LANGUAGE_LABELS[lang] ?? lang} yet. Switch to Python 3 to solve this problem.`;
+}
+
 export function Workspace() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -32,24 +36,24 @@ export function Workspace() {
 
 
   const [language, setLanguage] = useState<string>('javascript');
-  const [code, setCode] = useState<string>(problem?.starterCode?.[language] || '');
+  const [code, setCode] = useState<string>(problem ? starterFor(problem, language) : '');
   const [prevKey, setPrevKey] = useState<string>(`${problem?.id}-javascript`);
   const [isProblemListOpen, setIsProblemListOpen] = useState(false);
 
   if (problem && `${problem.id}-${language}` !== prevKey) {
     setPrevKey(`${problem.id}-${language}`);
-    setCode(problem.starterCode[language]);
+    setCode(starterFor(problem, language));
   }
 
   useEffect(() => {
     if (problem) {
       try {
-        const saved = localStorage.getItem('gigabit-recent-problems');
+        const saved = localStorage.getItem('playlogix-recent-problems');
         let recent: { id: number, title: string }[] = saved ? JSON.parse(saved) : [];
         recent = recent.filter(p => p.id !== problem.id); // remove if exists
         recent.unshift({ id: problem.id, title: problem.title }); // add to top
         if (recent.length > 10) recent = recent.slice(0, 10); // keep top 10
-        localStorage.setItem('gigabit-recent-problems', JSON.stringify(recent));
+        localStorage.setItem('playlogix-recent-problems', JSON.stringify(recent));
       } catch (e) {
         // ignore
       }
@@ -61,7 +65,7 @@ export function Workspace() {
   const [submissions, setSubmissions] = useState<Submission[]>(() => {
     try {
       if (!problem) return [];
-      const saved = localStorage.getItem(`gigabit-subs-${problem.id}`);
+      const saved = localStorage.getItem(`playlogix-subs-${problem.id}`);
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -104,7 +108,7 @@ export function Workspace() {
       setTimeout(() => {
         setSubmissions(prev => {
           const updated = [newSub, ...prev];
-          localStorage.setItem(`gigabit-subs-${problem.id}`, JSON.stringify(updated));
+          localStorage.setItem(`playlogix-subs-${problem.id}`, JSON.stringify(updated));
           return updated;
         });
       }, 0);
@@ -121,7 +125,7 @@ export function Workspace() {
   }
 
   const handleRun = () => evaluate(problem.problem_key, code, language);
-  const handleReset = () => setCode(problem.starterCode[language]);
+  const handleReset = () => setCode(starterFor(problem, language));
   const handleSubmit = async () => {
     setIsSubmitAction(true);
     await evaluate(problem.problem_key, code, language);
@@ -129,7 +133,7 @@ export function Workspace() {
 
   const handleLanguageChange = (newLang: string) => {
     setLanguage(newLang);
-    setCode(problem.starterCode[newLang]);
+    setCode(starterFor(problem, newLang));
   };
 
   const currentIndex = problems.findIndex(p => p.id === problem.id);
@@ -217,6 +221,8 @@ export function Workspace() {
                   problem={problem}
                   loading={loading}
                   testResults={testResults}
+                  code={code}
+                  language={language}
                   mountDelay={0.3}
                 />
               </Panel>

@@ -13,9 +13,9 @@
 }
 
 .auth-input-custom:focus {
-  border-color: #34d399 !important;
+  border-color: #fb923c !important;
   outline: none !important;
-  box-shadow: 0 0 0 1px #34d399 !important;
+  box-shadow: 0 0 0 1px #fb923c !important;
 }
 
 .auth-input-custom::placeholder {
@@ -37,7 +37,7 @@
 }
 
 .supabase-auth-container a {
-  color: #34d399 !important;
+  color: #fb923c !important;
   text-decoration: none !important;
   transition: color 0.2s !important;
 }
