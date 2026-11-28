@@ -12,7 +12,7 @@ The backend and Judge0 share the VM. Judge0 publishes no ports, so only the API 
 
 Use credits from the GitHub Student Developer Pack (DigitalOcean droplet, Azure VM, or any provider).
 
-- Ubuntu 22.04 or 24.04, x86, **2 vCPU and 4 GB RAM** at least. Judge0 is the heavy part.
+- Ubuntu 22.04 or 24.04, x86, **2 vCPU and 4 GB RAM** at least, and **50 GB disk** (the Judge0 image is about 14 GB and the first pull takes several minutes).
 - It must be a full VM, not a container platform: Judge0 runs privileged and needs the host's cgroups.
 - Firewall: allow ports 22, 80 and 443 only.
 
@@ -27,7 +27,7 @@ curl -fsSL https://get.docker.com | sh
 The free trial ($300, 90 days) needs a card for verification. In the console, Compute Engine, Create instance:
 
 - Machine type `e2-medium` (2 vCPU, 4 GB). The free `e2-micro` is too small for Judge0.
-- Boot disk: Ubuntu 22.04 or 24.04 LTS, 30 GB.
+- Boot disk: Ubuntu 22.04 or 24.04 LTS, **50 GB**. The Judge0 image alone is about 14 GB.
 - Firewall: tick Allow HTTP traffic and Allow HTTPS traffic.
 - Under VPC network, IP addresses, reserve the external IP as **static**, so it survives restarts.
 - Connect with the SSH button in the console, then continue below.
