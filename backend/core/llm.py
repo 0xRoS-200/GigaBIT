@@ -67,12 +67,42 @@ def _post(url: str, headers: dict, body: dict, label: str) -> requests.Response:
 
 
 def _parse_json_text(text: str) -> dict:
+    """Parse a JSON object from model text. Tolerates a ```json fence and prose around the object."""
     text = text.strip()
     fenced = re.match(r"^```(?:json)?\s*(.*?)\s*```$", text, re.DOTALL)
-    parsed = json.loads(fenced.group(1) if fenced else text)
+    candidate = fenced.group(1) if fenced else text
+    try:
+        parsed = json.loads(candidate)
+    except ValueError:
+        start, end = candidate.find("{"), candidate.rfind("}")
+        if start == -1 or end <= start:
+            raise
+        parsed = json.loads(candidate[start:end + 1])
     if not isinstance(parsed, dict):
         raise ValueError("not a JSON object")
     return parsed
+
+
+def _snippet(text: str, limit: int = 90) -> str:
+    return re.sub(r"\s+", " ", text).strip()[:limit]
+
+
+def _unreadable(label: str, resp: requests.Response, content: Optional[str] = None, finish: Optional[str] = None) -> HTTPException:
+    """Say WHY a 200 reply could not be used, and keep the raw start of it in the server log."""
+    content_type = (resp.headers.get("content-type") or "").split(";")[0]
+    print(f"[llm] unreadable reply from {label}: HTTP {resp.status_code} {content_type} finish={finish} body={_snippet(resp.text, 300)!r}", flush=True)
+    if content_type and "json" not in content_type:
+        detail = (f"{label} sent back '{_snippet(resp.text, 40)}' ({content_type}) instead of an answer. "
+                  "Something between this server and the service (a proxy, firewall or VPN) may be intercepting the request.")
+    elif finish == "length":
+        detail = f"The answer from {label} was cut off (it hit the output limit). Try a smaller request, or a model with a larger limit."
+    elif finish == "content_filter":
+        detail = f"{label} blocked the answer with its content filter."
+    elif not content:
+        detail = f"{label} returned an empty answer."
+    else:
+        detail = f"{label} did not reply with valid JSON (it said: '{_snippet(content, 60)}'). Try again, or choose a stronger model in LLM_MODEL."
+    return HTTPException(status_code=502, detail=detail)
 
 
 # ------------------------------------------------------------------ Gemini
@@ -166,6 +196,14 @@ def _openai_style(*, label: str, base_url: str, token: str, model: str, extra_he
     if resp.status_code != 200:
         raise HTTPException(status_code=502, detail=_openai_explain(label, resp, model))
     try:
-        return _parse_json_text(resp.json()["choices"][0]["message"]["content"])
-    except (KeyError, IndexError, ValueError, TypeError):
-        raise HTTPException(status_code=502, detail=f"{label} returned an unreadable response.")
+        choice = resp.json()["choices"][0]
+    except (KeyError, IndexError, ValueError, TypeError, AttributeError):
+        raise _unreadable(label, resp)
+    content = choice.get("message", {}).get("content") if isinstance(choice, dict) else None
+    if isinstance(content, list):  # some services return a list of text parts
+        content = "".join(p.get("text", "") for p in content if isinstance(p, dict))
+    finish = choice.get("finish_reason") if isinstance(choice, dict) else None
+    try:
+        return _parse_json_text(content or "")
+    except ValueError:
+        raise _unreadable(label, resp, content, finish)
