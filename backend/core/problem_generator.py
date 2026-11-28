@@ -57,8 +57,11 @@ _GENERATE_SYSTEM = (
     "JSON array of the positional arguments (for example [[2,7,11,15], 9]), and `expected`, the exact text "
     "Python's print would produce for the result under this convention: lists print like [1, 2, 3], booleans "
     "print as true or false, and ints and strings print plainly. Provide 6 to 10 test cases including edge "
-    "cases. The problems must be original in wording; they are 'company style', not copies of real "
-    "interview questions."
+    "cases. Output must be deterministic: when a result is a collection of items or lists, state a "
+    "canonical order in the description and use it in the expected output. Trees and graphs are not "
+    "available as types, so encode them as lists (for example a level-order array where -1 means no node, "
+    "an edge list, or a grid) and explain the encoding in the description. The problems must be original in "
+    "wording; they are 'company style' or 'study list' problems, not copies of real interview questions."
 )
 
 _SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")

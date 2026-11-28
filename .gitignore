@@ -18,3 +18,5 @@ Thumbs.db
 judge0.conf
 
 .dev/
+
+backend/data/lists/*.progress.json

@@ -19,6 +19,25 @@
 - **Organizer Tools:** Simplified tools to manage submissions, judging, and team formations.
 - **Real-Time Updates:** Stay in the loop with instant notifications and updates.
 
+## 🧭 Using the main features
+
+- **Hackathons:** admins create a timed contest (title, start and end, a set of problems). Users join, solve the problems inside the window, and climb a live leaderboard ranked by points, then total time (each wrong submission adds 5 minutes). Problems stay hidden until the contest starts. Only **Submit** counts toward a contest; **Run** never does.
+- **Lists:** study lists (for example Blind 75) and company lists, each with your solved progress. Company names show a small logo.
+- **Complexity tab:** Big-O analysis of your solution from Gemini.
+- **Generate problems (admin):** Gemini writes company-style problems; each reference solution is verified in Judge0 before it is saved as a draft for review.
+
+### Filling the Blind 75 list
+
+Add `GEMINI_API_KEY` to `backend/.env`, start everything with `./dev.sh`, then:
+
+```bash
+cd backend && source .venv/bin/activate
+python generate_lists.py blind75 --limit 10     # next 10 problems, saved as hidden drafts
+python generate_lists.py blind75 --publish      # or publish straight away
+```
+
+Each problem is verified in Judge0 first; the script retries on rate limits, stops cleanly if Gemini or Judge0 is down, and resumes where it stopped. Review drafts under Admin and publish them.
+
 ## 🛠️ Technology Stack
 
 - **Frontend:** React, TypeScript, Vite

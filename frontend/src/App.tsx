@@ -8,7 +8,9 @@ import { MainDashboardView } from './features/dashboard/MainDashboardView';
 import { ProblemsView } from './features/dashboard/ProblemsView';
 import { StatsView } from './features/dashboard/StatsView';
 import { SavedView } from './features/dashboard/SavedView';
+import { ListsView } from './features/dashboard/ListsView';
 import { HackathonView } from './features/dashboard/HackathonView';
+import { HackathonDetail } from './features/dashboard/HackathonDetail';
 import { Workspace } from './features/workspace/Workspace';
 import { AdminProblemsPage } from './features/admin/AdminProblemsPage';
 import { AuthPage } from './features/auth/AuthPage';
@@ -31,7 +33,9 @@ export default function App() {
               <Route path="/problems" element={<ProblemsView />} />
               <Route path="/stats" element={<StatsView />} />
               <Route path="/saved" element={<SavedView />} />
+              <Route path="/lists" element={<ListsView />} />
               <Route path="/hackathon" element={<HackathonView />} />
+              <Route path="/hackathon/:id" element={<HackathonDetail />} />
             </Route>
 
             <Route path="/problem/:id" element={<RequireAuth><Workspace /></RequireAuth>} />

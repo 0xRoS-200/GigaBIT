@@ -5,6 +5,7 @@ import { useProblems } from '../../../hooks/useProblems';
 import { useSavedProblems } from '../../../hooks/useSavedProblems';
 import { GlassTabs } from '../../../components/liquid-glass';
 import { Loader } from '../../../components/ui/Loader';
+import { CompanyBadge, CompanyLogo } from '../../../components/ui/CompanyLogo';
 
 type Level = 'All' | 'Easy' | 'Medium' | 'Hard';
 
@@ -12,16 +13,23 @@ interface ProblemSetProps {
   onProblemSelect?: () => void;
   currentProblemId?: number;
   savedOnly?: boolean;
+  /** Show only the problems of one study list, for example "Blind 75". */
+  collection?: string;
+  /** Show only one company's problems (hides the company filter). */
+  fixedCompany?: string;
 }
 
-export const ProblemSet: React.FC<ProblemSetProps> = ({ onProblemSelect, currentProblemId, savedOnly = false }) => {
+export const ProblemSet: React.FC<ProblemSetProps> = ({ onProblemSelect, currentProblemId, savedOnly = false, collection, fixedCompany }) => {
   const navigate = useNavigate();
-  const { problems: allProblems, loading, error } = useProblems();
+  const { problems: allProblems, loading, error, solvedIds } = useProblems();
   const { saved, isSaved, toggle } = useSavedProblems();
   const [level, setLevel] = useState<Level>('All');
-  const base = savedOnly ? allProblems.filter((p) => saved.includes(p.id)) : allProblems;
+  const base = allProblems
+    .filter((p) => !savedOnly || saved.includes(p.id))
+    .filter((p) => !collection || (p.collections ?? []).includes(collection))
+    .filter((p) => !fixedCompany || (p.companies ?? []).includes(fixedCompany));
   const [selectedCompany, setCompany] = useState<string | null>(null);
-  const companies = Array.from(new Set(base.flatMap((p) => p.companies ?? []))).sort();
+  const companies = fixedCompany ? [] : Array.from(new Set(base.flatMap((p) => p.companies ?? []))).sort();
   // A selection whose chip has disappeared (e.g. its last saved problem was unsaved) no longer applies.
   const company = selectedCompany && companies.includes(selectedCompany) ? selectedCompany : null;
   const problems = base.filter((p) => (level === 'All' || p.difficulty === level) && (!company || (p.companies ?? []).includes(company)));
@@ -30,6 +38,11 @@ export const ProblemSet: React.FC<ProblemSetProps> = ({ onProblemSelect, current
 
   if (loading) return <Loader label="Loading problems…" />;
   if (error) return <div className="p-8 text-center text-rose-500">Failed to load problems: {error}</div>;
+
+  const progress = (level: Level) => {
+    const pool = base.filter((p) => level === 'All' || p.difficulty === level);
+    return `${pool.filter((p) => solvedIds.includes(p.id)).length}/${pool.length}`;
+  };
 
   const totalPages = Math.ceil((problems?.length || 0) / itemsPerPage);
   const currentPage = Math.min(requestedPage, Math.max(1, totalPages));
@@ -44,7 +57,7 @@ export const ProblemSet: React.FC<ProblemSetProps> = ({ onProblemSelect, current
   return (
     <div className="bg-bg-panel border border-border-muted rounded-2xl p-6 shadow-lg">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <h2 className="text-text-base font-semibold text-lg">{savedOnly ? 'Saved Problems' : 'Problems'}</h2>
+        <h2 className="text-text-base font-semibold text-lg flex items-center gap-2">{fixedCompany && <CompanyLogo name={fixedCompany} size={20} />}{savedOnly ? 'Saved Problems' : (collection ?? fixedCompany ?? 'Problems')}</h2>
         <GlassTabs<Level>
           aria-label="Filter by difficulty"
           value={level}
@@ -68,7 +81,7 @@ export const ProblemSet: React.FC<ProblemSetProps> = ({ onProblemSelect, current
               aria-pressed={company === c}
               className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${company === c ? 'bg-accent-primary text-white border-accent-primary' : 'bg-bg-panel text-text-muted border-border-subtle hover:text-text-base'}`}
             >
-              {c ?? 'All companies'}
+              {c === null ? 'All companies' : <CompanyBadge name={c} />}
             </button>
           ))}
         </div>
@@ -76,20 +89,20 @@ export const ProblemSet: React.FC<ProblemSetProps> = ({ onProblemSelect, current
 
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 bg-bg-input p-4 rounded-xl border border-border-subtle">
         <div className="text-text-base text-sm mb-2 sm:mb-0">
-          Total Question Attempt: <span className="text-text-base font-semibold">6/1200</span>
+          Solved: <span className="text-text-base font-semibold">{progress('All')}</span>
         </div>
         <div className="flex gap-4 text-xs font-medium">
           <div className="flex items-center gap-2 bg-bg-panel px-3 py-1.5 rounded-lg border border-border-subtle">
             <span className="text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md">Easy</span>
-            <span className="text-text-base">2/400</span>
+            <span className="text-text-base">{progress('Easy')}</span>
           </div>
           <div className="flex items-center gap-2 bg-bg-panel px-3 py-1.5 rounded-lg border border-border-subtle">
             <span className="text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md">Medium</span>
-            <span className="text-text-base">3/400</span>
+            <span className="text-text-base">{progress('Medium')}</span>
           </div>
           <div className="flex items-center gap-2 bg-bg-panel px-3 py-1.5 rounded-lg border border-border-subtle">
             <span className="text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-md">Hard</span>
-            <span className="text-text-muted">1/400</span>
+            <span className="text-text-base">{progress('Hard')}</span>
           </div>
         </div>
       </div>
@@ -100,14 +113,14 @@ export const ProblemSet: React.FC<ProblemSetProps> = ({ onProblemSelect, current
             <tr className="border-b border-border-muted text-text-dim">
               <th className="py-3 px-4 font-medium w-16">Status</th>
               <th className="py-3 px-4 font-medium">Title</th>
-              <th className="py-3 px-4 font-medium flex items-center gap-1 cursor-pointer hover:text-text-base">Topic <span className="text-[10px]">↕</span></th>
-              <th className="py-3 px-4 font-medium flex items-center gap-1 cursor-pointer hover:text-text-base">Difficulty <span className="text-[10px]">↕</span></th>
+              <th className="py-3 px-4 font-medium"><span className="inline-flex items-center gap-1 cursor-pointer hover:text-text-base">Topic <span className="text-[10px]">↕</span></span></th>
+              <th className="py-3 px-4 font-medium"><span className="inline-flex items-center gap-1 cursor-pointer hover:text-text-base">Difficulty <span className="text-[10px]">↕</span></span></th>
               <th className="py-3 px-4 font-medium w-16 text-center">Save</th>
             </tr>
           </thead>
           <tbody>
             {currentProblems.map((prob) => {
-              const isSolved = false; 
+              const isSolved = solvedIds.includes(prob.id);
               const isCurrent = prob.id === currentProblemId;
               return (
                 <tr 
@@ -125,7 +138,7 @@ export const ProblemSet: React.FC<ProblemSetProps> = ({ onProblemSelect, current
                   <td className="py-4 px-4 font-medium text-text-base">
                     {prob.title}
                     {(prob.companies ?? []).map((c) => (
-                      <span key={c} className="ml-2 text-[10px] font-semibold uppercase tracking-wide text-text-dim border border-border-subtle rounded px-1.5 py-0.5">{c}</span>
+                      <span key={c} title={c} className="ml-2 inline-flex align-middle"><CompanyLogo name={c} size={16} /></span>
                     ))}
                   </td>
                   <td className="py-4 px-4 text-text-muted">

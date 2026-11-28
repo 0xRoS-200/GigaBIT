@@ -1,4 +1,4 @@
-import { Code2, PanelLeft, Trophy, BarChart3, Bookmark, Settings, FileCode, LayoutDashboard } from 'lucide-react';
+import { Code2, PanelLeft, Trophy, BarChart3, Bookmark, Settings, FileCode, LayoutDashboard, ListChecks } from 'lucide-react';
 import { useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { useProfile } from '../../../hooks/useProfile';
@@ -25,6 +25,7 @@ export function Sidebar({ isOpen, onClose, onOpenSettings }: SidebarProps) {
   const navItems = [
     { icon: LayoutDashboard, label: 'Dashboard', path: '/dashboard' },
     { icon: Code2, label: 'Solve Problems', path: '/problems' },
+    { icon: ListChecks, label: 'Lists', path: '/lists' },
     { icon: Trophy, label: 'Hackathon', path: '/hackathon' },
     { icon: BarChart3, label: 'Stats', path: '/stats' },
   ];

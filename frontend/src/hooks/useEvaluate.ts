@@ -9,7 +9,7 @@ export function useEvaluate() {
   const [loading, setLoading] = useState(false);
   const [testResults, setTestResults] = useState<EvalResult | null>(null);
 
-  const evaluate = useCallback(async (problemKey: string, code: string, language: string) => {
+  const evaluate = useCallback(async (problemKey: string, code: string, language: string, hackathonId?: number) => {
     setLoading(true);
     setTestResults(null);
     try {
@@ -24,6 +24,7 @@ export function useEvaluate() {
       fd.append('problem_key', problemKey);
       fd.append('user_code', code);
       fd.append('language', language);
+      if (hackathonId !== undefined) fd.append('hackathon_id', String(hackathonId));
       const res = await axios.post(`${API_BASE}/api/evaluate`, fd, {
         headers: { 
           'Content-Type': 'multipart/form-data',

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Problem } from '../types';
-import { API_BASE } from '../lib/api';
+import { API_BASE, authHeaders } from '../lib/api';
+import { useAuth } from './AuthContext';
 
 interface ProblemsValue {
   problems: Problem[];
@@ -8,6 +9,9 @@ interface ProblemsValue {
   loading: boolean;
   error: string | null;
   refetch: () => Promise<void>;
+  /** Ids of problems the signed-in user has fully solved. */
+  solvedIds: number[];
+  refreshSolved: () => Promise<void>;
 }
 
 const ProblemsContext = createContext<ProblemsValue | null>(null);
@@ -19,6 +23,8 @@ export function ProblemsProvider({ children }: { children: ReactNode }) {
   const [problems, setProblems] = useState<Problem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [solvedIds, setSolvedIds] = useState<number[]>([]);
+  const { isAuthenticated } = useAuth();
 
   const refetch = useCallback(async () => {
     try {
@@ -30,6 +36,7 @@ export function ProblemsProvider({ children }: { children: ReactNode }) {
           ...p,
           tags: parseList(p.tags, []),
           companies: parseList(p.companies, []),
+          collections: parseList(p.collections, []),
           examples: parseList(p.examples, []),
           constraints: parseList(p.constraints, []),
           starterCode: parseList(p.starter_code, {}),
@@ -44,12 +51,30 @@ export function ProblemsProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const refreshSolved = useCallback(async () => {
+    try {
+      const headers = await authHeaders();
+      if (!headers.Authorization) return setSolvedIds([]);
+      const res = await fetch(`${API_BASE}/api/me/solved`, { headers });
+      if (res.ok) setSolvedIds(((await res.json()) as { problem_ids: number[] }).problem_ids);
+    } catch {
+      // progress ticks are a nicety; the app works without them
+    }
+  }, []);
+
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refetch();
   }, [refetch]);
 
-  return <ProblemsContext.Provider value={{ problems, loading, error, refetch }}>{children}</ProblemsContext.Provider>;
+  // Reload progress whenever someone signs in or out.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (isAuthenticated) void refreshSolved();
+    else setSolvedIds([]);
+  }, [isAuthenticated, refreshSolved]);
+
+  return <ProblemsContext.Provider value={{ problems, loading, error, refetch, solvedIds, refreshSolved }}>{children}</ProblemsContext.Provider>;
 }
 
 export function useProblems(): ProblemsValue {

@@ -1,13 +1,16 @@
 import { useRef, useCallback } from 'react';
 import gsap from 'gsap';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Play, RotateCcw, ChevronLeft, ChevronRight, CheckCircle2,
-  Shuffle, List, Settings, Loader2,
+  Shuffle, List, Settings, Loader2, LayoutDashboard, Trophy,
 } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { IconButton } from '../ui/IconButton';
 import { ThemePicker } from '../ui/ThemePicker';
+import { AppleButton } from '../ui/AppleButton';
+import { useNow } from '../../hooks/useNow';
+import { formatDuration } from '../../lib/hackathonApi';
 
 interface Props {
   loading: boolean;
@@ -17,9 +20,13 @@ interface Props {
   onPrev?: () => void;
   onNext?: () => void;
   onOpenProblemList?: () => void;
+  /** Set when the problem is being solved as part of a hackathon. */
+  contest?: { id: number; title: string; endsAt: number };
 }
 
-export function Topbar({ loading, onRun, onReset, onSubmit, onPrev, onNext, onOpenProblemList }: Props) {
+export function Topbar({ loading, onRun, onReset, onSubmit, onPrev, onNext, onOpenProblemList, contest }: Props) {
+  const navigate = useNavigate();
+  const now = useNow();
   const runBtnRef   = useRef<HTMLButtonElement>(null);
 
   const handleRun = useCallback(() => {
@@ -44,14 +51,22 @@ export function Topbar({ loading, onRun, onReset, onSubmit, onPrev, onNext, onOp
           <span className="font-bold text-[14px] tracking-tight gradient-text">PlayLogix</span>
         </Link>
         <div className="w-px h-4 bg-[var(--border-subtle)] mx-1.5" />
-        <nav className="flex items-center gap-0.5">
-          <Link
-            to="/dashboard"
-            className="px-2.5 py-1 rounded-md text-[12.5px] font-medium transition-all duration-200 no-underline text-text-accent"
-            style={{ backgroundColor: 'rgba(var(--accent-primary-rgb),0.1)' }}
-          >
-            Problems
-          </Link>
+        <nav className="flex items-center gap-1.5">
+          <AppleButton variant="glass" size="sm" icon={<LayoutDashboard />} iconPosition="start" onClick={() => navigate('/dashboard')}>
+            <span className="hidden sm:inline">Dashboard</span>
+          </AppleButton>
+          {contest && (
+            <Link
+              to={`/hackathon/${contest.id}`}
+              title="Back to the hackathon"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12.5px] font-semibold no-underline text-text-accent"
+              style={{ backgroundColor: 'rgba(var(--accent-primary-rgb),0.12)' }}
+            >
+              <Trophy size={13} />
+              <span className="hidden md:inline max-w-[160px] truncate">{contest.title}</span>
+              <span className="tabular-nums">{contest.endsAt > now ? formatDuration(contest.endsAt - now) : 'Ended'}</span>
+            </Link>
+          )}
         </nav>
       </div>
 

@@ -33,6 +33,7 @@ export interface Problem {
   key: string;
   problem_key: string;
   companies: string[];
+  collections: string[];
   status?: 'published' | 'draft';
   starterCode: Record<string, string>;
   solutionCode?: Record<string, string>;

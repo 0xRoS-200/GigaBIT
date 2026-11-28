@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { hackathonApi } from '../../lib/hackathonApi';
 import { Group, Panel, Separator } from 'react-resizable-panels';
 import { X } from 'lucide-react';
 
@@ -30,7 +31,11 @@ function starterFor(problem: Problem, lang: string): string {
 export function Workspace() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { problems, loading: problemsLoading, error: problemsError, refetch } = useProblems();
+  const { problems, loading: problemsLoading, error: problemsError, refetch, refreshSolved } = useProblems();
+  const [searchParams] = useSearchParams();
+  const hackathonParam = Number(searchParams.get('hackathon'));
+  const hackathonId = Number.isInteger(hackathonParam) && hackathonParam > 0 ? hackathonParam : undefined;
+  const [contest, setContest] = useState<{ id: number; title: string; endsAt: number } | undefined>();
   const problem = problems.find(p => p.id === Number(id));
   const isMobile = useMediaQuery('(max-width: 768px)');
 
@@ -51,6 +56,15 @@ export function Workspace() {
   }
 
   useEffect(() => {
+    if (hackathonId === undefined) return;
+    let cancelled = false;
+    hackathonApi.get(hackathonId)
+      .then((h) => { if (!cancelled) setContest({ id: h.id, title: h.title, endsAt: new Date(h.ends_at).getTime() }); })
+      .catch(() => { /* the timer is optional; submitting still works */ });
+    return () => { cancelled = true; };
+  }, [hackathonId]);
+
+  useEffect(() => {
     if (problem) {
       try {
         const saved = localStorage.getItem('playlogix-recent-problems');
@@ -66,6 +80,10 @@ export function Workspace() {
   }, [problem?.id, problem?.title]);
 
   const { loading, testResults, evaluate } = useEvaluate();
+
+  useEffect(() => {
+    if (testResults && !testResults.error && testResults.pass_percentage === 100) void refreshSolved();
+  }, [testResults, refreshSolved]);
   const [isSubmitAction, setIsSubmitAction] = useState(false);
   const [submissions, setSubmissions] = useState<Submission[]>(() => {
     try {
@@ -139,7 +157,7 @@ export function Workspace() {
   const handleReset = () => setCode(starterFor(problem, language));
   const handleSubmit = async () => {
     setIsSubmitAction(true);
-    await evaluate(problem.problem_key, code, language);
+    await evaluate(problem.problem_key, code, language, hackathonId);
   };
 
   const handleLanguageChange = (newLang: string) => {
@@ -197,6 +215,7 @@ export function Workspace() {
         onPrev={handlePrev}
         onNext={handleNext}
         onOpenProblemList={() => setIsProblemListOpen(true)}
+        contest={contest && contest.id === hackathonId ? contest : undefined}
       />
 
       <main className="flex-1 min-h-0 px-1 pb-1">

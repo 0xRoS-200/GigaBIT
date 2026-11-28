@@ -1,0 +1,306 @@
+{
+  "name": "Blind 75",
+  "description": "A well-known 75-problem interview prep set, rewritten as original problems on the same topics.",
+  "items": [
+    {
+      "topic": "Find two numbers in an array that add up to a target and return their indices",
+      "difficulty": "Easy"
+    },
+    {
+      "topic": "Best day to buy and sell a stock for the maximum profit, given daily prices",
+      "difficulty": "Easy"
+    },
+    {
+      "topic": "Check whether an array contains any duplicate value",
+      "difficulty": "Easy"
+    },
+    {
+      "topic": "Product of array except self, without using division",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Maximum sum of a contiguous subarray",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Maximum product of a contiguous subarray",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Minimum element in a rotated sorted array",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Search for a target in a rotated sorted array and return its index",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "All unique triplets in an array that sum to zero",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Container with the most water, given line heights",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Longest consecutive sequence in an unsorted array",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Find the duplicate number in an array of n+1 integers from 1 to n",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Sum of two integers without using the plus or minus operators",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Count the number of set bits in a non-negative integer",
+      "difficulty": "Easy"
+    },
+    {
+      "topic": "For every number from 0 to n, count its set bits and return the counts",
+      "difficulty": "Easy"
+    },
+    {
+      "topic": "Find the missing number in an array holding the numbers 0 to n",
+      "difficulty": "Easy"
+    },
+    {
+      "topic": "Reverse the bits of a 32-bit unsigned integer",
+      "difficulty": "Easy"
+    },
+    {
+      "topic": "Number of distinct ways to climb n stairs taking 1 or 2 steps at a time",
+      "difficulty": "Easy"
+    },
+    {
+      "topic": "Minimum number of coins needed to make an amount",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Length of the longest strictly increasing subsequence",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Length of the longest common subsequence of two strings",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Whether a string can be split into words from a given dictionary",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Number of coin combinations that make an amount, with unlimited coins",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Maximum money from robbing non-adjacent houses in a row",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Maximum money from robbing non-adjacent houses arranged in a circle",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Number of ways to decode a digit string into letters",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Number of unique paths in a grid moving only right or down",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Whether you can reach the last index in a jump game array",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Number of islands in a grid of 0s and 1s",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Whether all courses can be finished, given prerequisite pairs (cycle detection)",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Number of connected components in an undirected graph given as an edge list",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Whether n nodes and a list of edges form a valid tree",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Size of the largest island in a grid of 0s and 1s",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Shortest path length from the top-left to the bottom-right of a grid maze",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Order of letters in an alien alphabet, given a list of words sorted in that alphabet",
+      "difficulty": "Hard"
+    },
+    {
+      "topic": "Merge all overlapping intervals",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Insert a new interval into a sorted list of non-overlapping intervals",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Minimum number of intervals to remove so the rest do not overlap",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Whether a person can attend all meetings, given meeting time intervals",
+      "difficulty": "Easy"
+    },
+    {
+      "topic": "Minimum number of meeting rooms required for a list of meeting intervals",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Detect a cycle in a sequence defined by a next-index array",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Merge two sorted arrays into one sorted array",
+      "difficulty": "Easy"
+    },
+    {
+      "topic": "Set the entire row and column to zero for every zero in a matrix",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Spiral order traversal of a matrix",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Rotate an n by n matrix 90 degrees clockwise",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Whether a word can be traced through adjacent cells of a grid of letters",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Length of the longest substring without repeating characters",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Longest substring with the same letter after replacing at most k characters",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Smallest window in a string that contains all characters of another string",
+      "difficulty": "Hard"
+    },
+    {
+      "topic": "Whether two strings are anagrams of each other",
+      "difficulty": "Easy"
+    },
+    {
+      "topic": "Group the anagrams in a list of words, with groups and words in sorted order",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Whether a string of brackets is valid",
+      "difficulty": "Easy"
+    },
+    {
+      "topic": "Whether a string is a palindrome, ignoring case and non-alphanumeric characters",
+      "difficulty": "Easy"
+    },
+    {
+      "topic": "Longest palindromic substring",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Count the palindromic substrings of a string",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Longest common prefix of an array of strings",
+      "difficulty": "Easy"
+    },
+    {
+      "topic": "Maximum depth of a binary tree given as a level-order array",
+      "difficulty": "Easy"
+    },
+    {
+      "topic": "Whether a binary tree given as a level-order array is a valid binary search tree",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Level-order traversal of a binary tree given as a level-order array, returned as a list per level",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Lowest common ancestor of two values in a binary search tree given as a level-order array",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Kth smallest value in a binary search tree given as a level-order array",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Diameter of a binary tree given as a level-order array",
+      "difficulty": "Easy"
+    },
+    {
+      "topic": "Kth largest element in an array",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "The k most frequent elements in an array, in descending frequency then ascending value",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Running median after each insertion into a stream of numbers",
+      "difficulty": "Hard"
+    },
+    {
+      "topic": "All combinations of candidates that sum to a target, in sorted order",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "All subsets of an array of distinct integers, in sorted order",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "All permutations of distinct integers, in lexicographic order",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "All valid combinations of n pairs of parentheses, in sorted order",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Days until a warmer temperature for each day, using a monotonic stack",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Largest rectangle in a histogram",
+      "difficulty": "Hard"
+    },
+    {
+      "topic": "Total water trapped between bars of an elevation map",
+      "difficulty": "Hard"
+    },
+    {
+      "topic": "Index where a target would be inserted in a sorted array",
+      "difficulty": "Easy"
+    },
+    {
+      "topic": "Minimum eating speed so all banana piles are finished within h hours",
+      "difficulty": "Medium"
+    },
+    {
+      "topic": "Evaluate an expression written in reverse Polish notation",
+      "difficulty": "Medium"
+    }
+  ]
+}
