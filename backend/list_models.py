@@ -2,7 +2,7 @@
 
     python list_models.py
 
-Uses LLM_PROVIDER from backend/.env (gemini or github).
+Uses LLM_PROVIDER from backend/.env (gemini, github or openai).
 """
 import sys
 
@@ -53,9 +53,26 @@ def gemini() -> int:
     return 0
 
 
+def openai_style() -> int:
+    if not (settings.LLM_BASE_URL and settings.LLM_API_KEY):
+        print("Set LLM_BASE_URL and LLM_API_KEY in backend/.env first.")
+        return 1
+    r = requests.get(f"{settings.LLM_BASE_URL}/models", headers={"Authorization": f"Bearer {settings.LLM_API_KEY}"}, timeout=30)
+    if r.status_code != 200 or "json" not in (r.headers.get("content-type") or ""):
+        print(f"{settings.LLM_BASE_URL}/models answered {r.status_code} ({r.headers.get('content-type')}): {r.text.strip()[:120]!r}")
+        print("A 401 or 403 means the key is wrong or lacks access.")
+        return 1
+    body = r.json()
+    for m in sorted(body.get("data", body) if isinstance(body, dict) else body, key=lambda m: m.get("id", "")):
+        print(m.get("id", "?"))
+    print(f"\nCurrent: {settings.LLM_MODEL or '(not set: put one of the ids above in LLM_MODEL)'}")
+    return 0
+
+
 if __name__ == "__main__":
     provider = settings.LLM_PROVIDER
-    if provider not in ("github", "gemini"):
-        print(f"LLM_PROVIDER is '{provider}'. This tool supports github and gemini.")
+    handlers = {"github": github, "gemini": gemini, "openai": openai_style}
+    if provider not in handlers:
+        print(f"LLM_PROVIDER is '{provider}'. Use github, gemini or openai.")
         sys.exit(1)
-    sys.exit(github() if provider == "github" else gemini())
+    sys.exit(handlers[provider]())
