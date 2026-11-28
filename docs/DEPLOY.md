@@ -22,22 +22,33 @@ Install Docker:
 curl -fsSL https://get.docker.com | sh
 ```
 
-### On Google Cloud (Compute Engine)
+### On Google Cloud (Compute Engine), paying only for the hours you use
 
 The free trial ($300, 90 days) needs a card for verification. In the console, Compute Engine, Create instance:
 
 - Machine type `e2-medium` (2 vCPU, 4 GB). The free `e2-micro` is too small for Judge0.
 - Boot disk: Ubuntu 22.04 or 24.04 LTS, **50 GB**. The Judge0 image alone is about 14 GB.
 - Firewall: tick Allow HTTP traffic and Allow HTTPS traffic.
-- Under VPC network, IP addresses, reserve the external IP as **static**, so it survives restarts.
+- Leave the external IP **ephemeral** (the default). Do not reserve a static IP: it costs money while the VM is stopped. The DuckDNS step below keeps the address stable instead.
 - Connect with the SSH button in the console, then continue below.
+
+A running `e2-medium` costs roughly 3 to 4 cents an hour. **Stop the VM from the console when you are not using it**: a stopped VM only pays for its disk. Also set a billing budget alert, and consider an Instance schedule (Compute Engine, Instance schedules) that stops the VM every night so you cannot forget.
 
 ## 2. A hostname for HTTPS
 
 The Vercel site is HTTPS, so the API must be too. Caddy gets a certificate automatically if a hostname points at the VM.
 
 - With a domain (the Student Pack includes a free one): add an A record, for example `api.yourdomain.me`, pointing to the VM's public IP.
-- Without one: use `<vm-ip>.sslip.io`, for example `203.0.113.10.sslip.io`. It resolves to that IP.
+- Without a domain and with a fixed IP: use `<vm-ip>.sslip.io`, for example `203.0.113.10.sslip.io`. It resolves to that IP.
+- **Without a domain and with an IP that changes (a VM you stop and start): DuckDNS.** Sign in at duckdns.org, create a name such as `playlogix`, and note your token. Your API address is then `playlogix.duckdns.org`. In step 3 you set `DUCKDNS_DOMAIN` and `DUCKDNS_TOKEN` in `deploy/.env`, and register the update script to run at every boot:
+
+  ```bash
+  crontab -e
+  # add this line (adjust the path if you cloned elsewhere; cron sets HOME):
+  @reboot sleep 20 && $HOME/PlayLogix/deploy/duckdns.sh >> $HOME/duckdns.log 2>&1
+  ```
+
+  Run `~/PlayLogix/deploy/duckdns.sh` once by hand now. It should print `duckdns: OK`. After a stop and start, wait about a minute: the script updates the name, and Caddy then serves HTTPS again on its own.
 
 ## 3. Configure
 
@@ -49,7 +60,7 @@ cp deploy/judge0.conf.example deploy/judge0.conf
 cp deploy/.env.example deploy/.env
 ```
 
-- `deploy/.env`: set `API_DOMAIN` to the hostname from step 2.
+- `deploy/.env`: set `API_DOMAIN` to the hostname from step 2 (and `DUCKDNS_DOMAIN` / `DUCKDNS_TOKEN` if you use DuckDNS).
 - `deploy/judge0.conf`: change both passwords.
 - `backend/.env`: set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `DATABASE_URL` (Supabase Session pooler string), `GEMINI_API_KEY`, and `CORS_ORIGINS` to your Vercel URL, for example `https://playlogix.vercel.app`. Leave `JUDGE0_URL` alone: Compose points it at the internal Judge0 container.
 
