@@ -22,6 +22,11 @@ def github() -> int:
     if r.status_code != 200:
         print(f"GitHub Models answered {r.status_code}. The token needs the models:read permission.")
         return 1
+    if "json" not in (r.headers.get("content-type") or ""):
+        print(f"GitHub Models did not send a model list. It sent back {r.text.strip()[:60]!r} ({r.headers.get('content-type')}).")
+        print("That is not GitHub's normal answer, so something on the network path (a proxy, firewall, VPN or a restricted shell) is probably replying.")
+        print("Run this same command from the macOS Terminal app, on a different network if you can, and compare.")
+        return 1
     rows = sorted(r.json(), key=lambda m: (m.get("rate_limit_tier") or "", m.get("id", "")))
     print(f"{'MODEL (use as LLM_MODEL)':45} {'FREE-LIMIT TIER':16} CAPABILITIES")
     for m in rows:
