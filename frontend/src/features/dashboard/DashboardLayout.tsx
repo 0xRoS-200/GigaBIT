@@ -12,7 +12,7 @@ export function DashboardLayout() {
 
   return (
     <div className="flex h-screen overflow-hidden bg-bg-base text-text-base font-sans selection:bg-accent-primary/30">
-      <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
+      <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} onOpenSettings={() => setIsSettingsOpen(true)} />
       
       <div className="flex-1 flex flex-col min-w-0 bg-bg-surface">
         <TopNav 

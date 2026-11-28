@@ -1,6 +1,5 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { ProfileCard } from './components/ProfileCard';
-import { useProfile } from '../../hooks/useProfile';
 import { useProblems } from '../../hooks/useProblems';
 
 export function StatsView() {

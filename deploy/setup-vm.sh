@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# One-shot setup for a fresh Ubuntu VM: installs Docker, fetches PlayLogix, asks for your keys,
+# starts the API + Judge0 + HTTPS proxy, and keeps a free DuckDNS name pointed at the VM.
+# Safe to run again: it updates the code and keeps any value you press Enter on.
+#
+#   bash <(curl -fsSL https://raw.githubusercontent.com/techwros-200/PlayLogix/playlogix-rebrand-and-deploy/deploy/setup-vm.sh)
+set -euo pipefail
+
+REPO_URL="${REPO_URL:-https://github.com/techwros-200/PlayLogix.git}"
+BRANCH="${BRANCH:-playlogix-rebrand-and-deploy}"
+DIR="${DIR:-$HOME/PlayLogix}"
+
+say() { printf '\n==> %s\n' "$*"; }
+
+# get_env FILE KEY -> current value, or empty
+get_env() {
+  [ -f "$1" ] || return 0
+  sed -n "s/^$2=//p" "$1" | head -n1
+}
+
+# set_env FILE KEY VALUE -> write KEY=VALUE, replacing an existing line. Values are passed through the
+# environment so characters like / & | in passwords and URLs cannot break the edit.
+set_env() {
+  FILE="$1" KEY="$2" VAL="$3" python3 - <<'PY'
+import os, re
+f, k, v = os.environ["FILE"], os.environ["KEY"], os.environ["VAL"]
+lines = open(f).read().splitlines() if os.path.exists(f) else []
+out, done = [], False
+for line in lines:
+    if re.match(r"^%s=" % re.escape(k), line):
+        out.append("%s=%s" % (k, v)); done = True
+    else:
+        out.append(line)
+if not done:
+    out.append("%s=%s" % (k, v))
+open(f, "w").write("\n".join(out) + "\n")
+PY
+}
+
+# ask FILE KEY "Prompt" [secret] -> prompt, keep the current value on Enter, then save it
+ask() {
+  local file="$1" key="$2" prompt="$3" secret="${4:-}" cur val hint=""
+  cur="$(get_env "$file" "$key")"
+  if [ -n "$cur" ]; then
+    if [ -n "$secret" ]; then hint=" [Enter keeps the saved value]"; else hint=" [$cur]"; fi
+  fi
+  if [ -n "$secret" ]; then
+    read -r -s -p "$prompt$hint: " val < /dev/tty; echo
+  else
+    read -r -p "$prompt$hint: " val < /dev/tty
+  fi
+  [ -n "$val" ] || val="$cur"
+  set_env "$file" "$key" "$val"
+}
+
+main() {
+  [ "$(id -u)" -ne 0 ] || { echo "Run this as your normal user, not root (it uses sudo where needed)."; exit 1; }
+
+  say "Installing Docker and git"
+  command -v git >/dev/null || { sudo apt-get update -y && sudo apt-get install -y git; }
+  command -v docker >/dev/null || curl -fsSL https://get.docker.com | sudo sh
+  sudo usermod -aG docker "$USER" || true
+
+  say "Fetching PlayLogix ($BRANCH)"
+  if [ -d "$DIR/.git" ]; then
+    git -C "$DIR" fetch -q origin "$BRANCH" && git -C "$DIR" checkout -q "$BRANCH" && git -C "$DIR" pull -q --ff-only origin "$BRANCH"
+  else
+    git clone -q -b "$BRANCH" "$REPO_URL" "$DIR"
+  fi
+
+  local BE="$DIR/backend/.env" DEP="$DIR/deploy/.env" J0="$DIR/deploy/judge0.conf"
+  [ -f "$BE" ]  || cp "$DIR/backend/.env.example" "$BE"
+  [ -f "$DEP" ] || cp "$DIR/deploy/.env.example" "$DEP"
+  [ -f "$J0" ]  || cp "$DIR/deploy/judge0.conf.example" "$J0"
+  chmod 600 "$BE" "$DEP" "$J0"
+
+  say "Your settings (secret values are not shown as you type)"
+  ask "$DEP" DUCKDNS_DOMAIN "DuckDNS name, without .duckdns.org (create one at duckdns.org)"
+  ask "$DEP" DUCKDNS_TOKEN  "DuckDNS token" secret
+  set_env "$DEP" API_DOMAIN "$(get_env "$DEP" DUCKDNS_DOMAIN).duckdns.org"
+  ask "$BE" SUPABASE_URL      "Supabase URL (https://xxxx.supabase.co)"
+  ask "$BE" SUPABASE_ANON_KEY "Supabase anon / publishable key" secret
+  ask "$BE" DATABASE_URL      "Supabase Session-pooler connection string" secret
+  ask "$BE" GEMINI_API_KEY    "Gemini API key (Enter to skip the AI features)" secret
+  ask "$BE" CORS_ORIGINS      "Your Vercel URL (leave blank for now, run this script again after Vercel deploys)"
+
+  # Judge0's database and queue passwords: generate them once, never reuse the example values.
+  if grep -q "change-me" "$J0"; then
+    set_env "$J0" REDIS_PASSWORD "$(openssl rand -hex 16)"
+    set_env "$J0" POSTGRES_PASSWORD "$(openssl rand -hex 16)"
+  fi
+
+  say "Pointing $(get_env "$DEP" API_DOMAIN) at this VM, and again on every boot"
+  chmod +x "$DIR/deploy/duckdns.sh"
+  "$DIR/deploy/duckdns.sh"
+  ( crontab -l 2>/dev/null | grep -v "duckdns.sh" || true
+    echo "@reboot sleep 20 && $DIR/deploy/duckdns.sh >> $HOME/duckdns.log 2>&1" ) | crontab -
+
+  say "Starting everything (the first run downloads about 14 GB, so allow 10 minutes or more)"
+  ( cd "$DIR/deploy" && sudo docker compose up -d --build )
+
+  local url="https://$(get_env "$DEP" API_DOMAIN)"
+  say "Waiting for $url/docs"
+  for _ in $(seq 1 30); do
+    if curl -fsS -o /dev/null --max-time 5 "$url/docs"; then
+      printf '\nDone. API is live: %s/docs\n' "$url"
+      printf 'Vercel needs: VITE_API_URL=%s\n' "$url"
+      return 0
+    fi
+    sleep 6
+  done
+  printf '\nThe containers are started but %s/docs did not answer yet.\n' "$url"
+  printf 'Check: cd %s/deploy && sudo docker compose ps && sudo docker compose logs caddy api\n' "$DIR"
+}
+
+[ "${PLAYLOGIX_SETUP_SOURCE_ONLY:-}" = "1" ] || main "$@"

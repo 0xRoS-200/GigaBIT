@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
+import { AppleButton } from '../../components/ui/AppleButton';
+import { GlassCard } from '../../components/liquid-glass';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { InteractiveBackground } from '../../components/ui/InteractiveBackground';
@@ -141,14 +143,14 @@ export const AuthPage: React.FC = () => {
       <InteractiveBackground />
 
       {/* Sleek Dark Auth Card */}
-      <div className="z-10 relative w-full max-w-md px-10 py-12 bg-[#09090b] border border-[#27272a] rounded-3xl shadow-[0_0_50px_rgba(16,185,129,0.15)] flex flex-col items-center">
+      <GlassCard live tint={0.55} className="z-10 relative w-full max-w-md px-10 py-12 flex flex-col items-center">
         
         <div className="mb-8 text-center w-full">
-          <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-emerald-400/20 to-emerald-900/20 flex items-center justify-center border border-emerald-500/30 shadow-inner">
-            <img src="/bitlogo.png" className="w-10 h-10 object-contain" alt="BIT Logo" />
+          <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-orange-400/20 to-orange-900/20 flex items-center justify-center border border-orange-500/30 shadow-inner">
+            <img src="/logo.svg" className="w-10 h-10 object-contain" alt="PlayLogix Logo" />
           </div>
           <h1 className="text-3xl font-black tracking-tight mb-2 text-white">
-            Giga<span className="text-emerald-400">BIT</span>
+            Play<span className="text-orange-400">Logix</span>
           </h1>
           <p className="text-sm text-zinc-400 font-medium">
             {isLogin ? 'Sign in to the Workspace' : 'Create your Hackathon Account'}
@@ -181,7 +183,7 @@ export const AuthPage: React.FC = () => {
                       type="text" 
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
-                      className="w-full bg-[#18181b] border border-[#27272a] focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 outline-none rounded-xl px-4 py-3 text-white transition-all placeholder:text-zinc-600"
+                      className="w-full bg-[#18181b] border border-[#27272a] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 outline-none rounded-xl px-4 py-3 text-white transition-all placeholder:text-zinc-600"
                       placeholder="John"
                       required={!isLogin}
                     />
@@ -192,7 +194,7 @@ export const AuthPage: React.FC = () => {
                       type="text" 
                       value={surname}
                       onChange={(e) => setSurname(e.target.value)}
-                      className="w-full bg-[#18181b] border border-[#27272a] focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 outline-none rounded-xl px-4 py-3 text-white transition-all placeholder:text-zinc-600"
+                      className="w-full bg-[#18181b] border border-[#27272a] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 outline-none rounded-xl px-4 py-3 text-white transition-all placeholder:text-zinc-600"
                       placeholder="Doe"
                       required={!isLogin}
                     />
@@ -205,7 +207,7 @@ export const AuthPage: React.FC = () => {
                     type="file" 
                     accept="image/*"
                     onChange={(e) => setPhotoFile(e.target.files?.[0] || null)}
-                    className="w-full bg-[#18181b] border border-[#27272a] focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 outline-none rounded-xl px-4 py-2.5 text-white transition-all file:mr-4 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-400/10 file:text-emerald-400 hover:file:bg-emerald-400/20"
+                    className="w-full bg-[#18181b] border border-[#27272a] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 outline-none rounded-xl px-4 py-2.5 text-white transition-all file:mr-4 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-orange-400/10 file:text-orange-400 hover:file:bg-orange-400/20"
                   />
                 </div>
               </>
@@ -217,7 +219,7 @@ export const AuthPage: React.FC = () => {
                 type="email" 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-[#18181b] border border-[#27272a] focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 outline-none rounded-xl px-4 py-3 text-white transition-all placeholder:text-zinc-600"
+                className="w-full bg-[#18181b] border border-[#27272a] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 outline-none rounded-xl px-4 py-3 text-white transition-all placeholder:text-zinc-600"
                 placeholder="you@example.com"
                 required
               />
@@ -229,19 +231,20 @@ export const AuthPage: React.FC = () => {
                 type="password" 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-[#18181b] border border-[#27272a] focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 outline-none rounded-xl px-4 py-3 text-white transition-all placeholder:text-zinc-600"
+                className="w-full bg-[#18181b] border border-[#27272a] focus:border-orange-400 focus:ring-1 focus:ring-orange-400 outline-none rounded-xl px-4 py-3 text-white transition-all placeholder:text-zinc-600"
                 placeholder="••••••••"
                 required
               />
             </div>
 
-            <button 
-              type="submit" 
+            <AppleButton
+              type="submit"
+              size="lg"
               disabled={loading}
-              className="mt-2 w-full bg-emerald-400 hover:bg-emerald-500 text-black font-bold rounded-xl px-4 py-3.5 transition-all active:scale-[0.98] shadow-[0_0_20px_rgba(52,211,153,0.3)] disabled:opacity-50"
+              className="mt-2 w-full"
             >
               {loading ? 'Processing...' : (isLogin ? 'Sign In' : 'Create Account')}
-            </button>
+            </AppleButton>
           </form>
 
           <div className="mt-6 text-center text-sm text-zinc-500">
@@ -251,14 +254,14 @@ export const AuthPage: React.FC = () => {
                 setIsLogin(!isLogin);
                 setError(null);
               }}
-              className="ml-2 text-emerald-400 hover:text-emerald-300 font-semibold transition-colors"
+              className="ml-2 text-orange-400 hover:text-orange-300 font-semibold transition-colors"
             >
               {isLogin ? 'Sign up' : 'Log in'}
             </button>
           </div>
         </div>
 
-      </div>
+      </GlassCard>
     </div>
   );
 };

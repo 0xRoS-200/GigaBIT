@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Plus, Code2, CheckCircle2, ChevronRight } from 'lucide-react';
 import './AdminProblemsPage.css';
+import { API_BASE, authHeaders } from '../../lib/api';
+import { GenerateProblemsPanel } from './GenerateProblemsPanel';
 
 interface TestCaseInput {
   inputs: string;
@@ -14,6 +16,9 @@ interface ProblemSummary {
   title: string;
   target_function: string;
   test_cases_count: number;
+  status?: string;
+  companies?: string;
+  description?: string;
 }
 
 export const AdminProblemsPage: React.FC = () => {
@@ -47,7 +52,7 @@ export const AdminProblemsPage: React.FC = () => {
 
   const fetchProblems = async () => {
     try {
-      const res = await fetch('http://localhost:8000/api/problems');
+      const res = await fetch(`${API_BASE}/api/admin/problems`, { headers: await authHeaders() });
       if (res.ok) {
         const data = await res.json();
         setProblems(data);
@@ -118,10 +123,11 @@ export const AdminProblemsPage: React.FC = () => {
     };
 
     try {
-      const response = await fetch('http://localhost:8000/api/problems', {
+      const response = await fetch(`${API_BASE}/api/problems`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          ...(await authHeaders()),
         },
         body: JSON.stringify(payload),
       });
@@ -153,14 +159,35 @@ export const AdminProblemsPage: React.FC = () => {
     }
   };
 
+  const handlePublish = async (id: number) => {
+    try {
+      const response = await fetch(`${API_BASE}/api/admin/problems/${id}/publish`, {
+        method: 'POST',
+        headers: await authHeaders(),
+      });
+      if (!response.ok) {
+        const data = await response.json();
+        setStatus({ type: 'error', message: data.detail || 'Failed to publish.' });
+        return;
+      }
+      setStatus({ type: 'success', message: 'Problem published.' });
+      setSelectedProblem(null);
+      setIsCreating(true);
+      fetchProblems();
+    } catch {
+      setStatus({ type: 'error', message: 'Network error occurred while publishing.' });
+    }
+  };
+
   const handleDeleteProblem = async (id: number) => {
     if (!window.confirm('Are you sure you want to delete this problem? This action cannot be undone.')) {
       return;
     }
 
     try {
-      const response = await fetch(`http://localhost:8000/api/problems/${id}`, {
+      const response = await fetch(`${API_BASE}/api/problems/${id}`, {
         method: 'DELETE',
+        headers: await authHeaders(),
       });
 
       if (response.ok) {
@@ -215,7 +242,7 @@ export const AdminProblemsPage: React.FC = () => {
                   <Code2 className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className="font-medium text-sm text-text-base">{p.title}</div>
+                  <div className="font-medium text-sm text-text-base">{p.title}{p.status === 'draft' && <span className="ml-2 text-[10px] uppercase tracking-wide bg-amber-500/15 text-amber-500 px-1.5 py-0.5 rounded">Draft</span>}</div>
                   <div className="text-xs text-text-muted mt-0.5">{p.problem_key}</div>
                 </div>
               </div>
@@ -241,6 +268,8 @@ export const AdminProblemsPage: React.FC = () => {
                 <h1 className="text-3xl font-bold bg-gradient-to-r from-accent-primary to-accent-secondary bg-clip-text text-transparent">Create Problem</h1>
                 <p className="text-text-muted mt-2">Design a new coding challenge and add test cases directly to the database.</p>
               </div>
+
+              <GenerateProblemsPanel onDone={fetchProblems} />
 
               {status && (
                 <div className={`p-4 rounded-xl mb-6 font-medium flex items-center gap-3 ${status.type === 'success' ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-500 border border-rose-500/20'}`}>
@@ -478,6 +507,20 @@ export const AdminProblemsPage: React.FC = () => {
                     </div>
                   </div>
                   
+                  {selectedProblem.description && (
+                    <div className="mt-8">
+                      <div className="text-sm text-text-muted mb-1">Description</div>
+                      <p className="text-text-base text-sm whitespace-pre-wrap m-0">{selectedProblem.description}</p>
+                    </div>
+                  )}
+
+                  {selectedProblem.status === 'draft' && (
+                    <div className="mt-8 flex items-center gap-4 p-4 rounded-xl bg-amber-500/10 border border-amber-500/20">
+                      <p className="text-sm text-amber-500 font-medium m-0 flex-1">This AI-generated problem is a draft and hidden from users. Review it, then publish.</p>
+                      <button onClick={() => handlePublish(selectedProblem.id)} className="px-5 py-2 rounded-lg bg-accent-primary text-white font-semibold text-sm cursor-pointer">Publish</button>
+                    </div>
+                  )}
+
                   <div className="mt-12 flex justify-between items-center">
                     <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl flex gap-3 text-amber-500 flex-1 mr-4">
                       <Code2 className="w-5 h-5 flex-shrink-0" />

@@ -7,23 +7,30 @@ from sqlalchemy.orm import Session, joinedload
 from database.connection import get_db, engine, Base
 from database.models import Problem, TestCase, User
 from schemas.problem import ProblemCreate
+from database.migrate import ensure_columns
+from routers.ai import router as ai_router
+from core.serialize import serialize_problem
 from schemas.user import UserCreate, UserLogin, Token, UserResponse, ProfileUpdate
 from core.driver import generate_driver
-from core.judge import evaluate_against_sandbox
+from core.judge import evaluate_against_sandbox, JUDGE_OFFLINE
+from core.ratelimit import rate_limit
 from core.security import get_current_user
+from config.settings import settings
 import os
 import resend
 
 # Create all tables (useful for when we switch DBs)
 Base.metadata.create_all(bind=engine)
+ensure_columns(engine)
 
 resend.api_key = os.getenv("RESEND_API_KEY", "")
 
-app = FastAPI(title="GigaBIT Hybrid Engine API")
+app = FastAPI(title="PlayLogix Hybrid Engine API")
+app.include_router(ai_router)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -36,7 +43,7 @@ async def process_candidate_submission(
     user_code: Optional[str] = Form(None),                 
     code_file: Optional[UploadFile] = File(None),          
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(rate_limit("evaluate", 30, 60))
 ):
 
     final_user_code = ""
@@ -56,7 +63,7 @@ async def process_candidate_submission(
         )
 
     problem = db.query(Problem).filter(Problem.problem_key == problem_key).first()
-    if not problem:
+    if not problem or (problem.status == "draft" and current_user.role != "admin"):
         raise HTTPException(status_code=404, detail=f"Challenge key '{problem_key}' not discovered.")
 
     from concurrent.futures import ThreadPoolExecutor
@@ -87,6 +94,9 @@ async def process_candidate_submission(
 
     with ThreadPoolExecutor(max_workers=min(4, len(problem.test_cases))) as executor:
         report_matrix = list(executor.map(eval_case, problem.test_cases))
+
+    if report_matrix and all(r.get("status") == JUDGE_OFFLINE for r in report_matrix):
+        raise HTTPException(status_code=503, detail="The code judge is offline. Try again later.")
 
     total_passed = sum(1 for r in report_matrix if r.get("is_correct"))
     for r in report_matrix:
@@ -168,7 +178,9 @@ async def create_problem(problem_data: ProblemCreate, db: Session = Depends(get_
         examples=problem_data.examples,
         constraints=problem_data.constraints,
         starter_code=problem_data.starter_code,
-        solution_code=problem_data.solution_code
+        solution_code=problem_data.solution_code,
+        companies=problem_data.companies,
+        status="published"
     )
     db.add(new_problem)
     db.commit()
@@ -185,33 +197,17 @@ async def create_problem(problem_data: ProblemCreate, db: Session = Depends(get_
 
 @app.get("/api/problems")
 async def get_problems(db: Session = Depends(get_db)):
-    problems = db.query(Problem).options(joinedload(Problem.test_cases)).all()
-    result = []
-    for p in problems:
-        result.append({
-            "id": p.id,
-            "problem_key": p.problem_key,
-            "title": p.title,
-            "target_function": p.target_function,
-            "difficulty": p.difficulty,
-            "acceptance": p.acceptance,
-            "frequency": p.frequency,
-            "tags": p.tags,
-            "description": p.description,
-            "examples": p.examples,
-            "constraints": p.constraints,
-            "starter_code": p.starter_code,
-            "solution_code": p.solution_code,
-            "test_cases_count": len(p.test_cases)
-        })
-    return result
+    problems = db.query(Problem).options(joinedload(Problem.test_cases)).filter(Problem.status != "draft").all()
+    return [serialize_problem(p) for p in problems]
 
 @app.delete("/api/problems/{problem_id}")
-async def delete_problem(problem_id: int, db: Session = Depends(get_db)):
+async def delete_problem(problem_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Not authorized to delete problems")
     problem = db.query(Problem).filter(Problem.id == problem_id).first()
     if not problem:
         raise HTTPException(status_code=404, detail="Problem not found")
     
     db.delete(problem)
     db.commit()
-    return {"message": "Problem deleted successfully"}
+    return {"message": "Problem deleted successfully"}

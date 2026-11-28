@@ -38,9 +38,18 @@ class Problem(Base):
     constraints = Column(String, default="[]") # JSON string array
     starter_code = Column(String, default="{}") # JSON string of lang:code
     solution_code = Column(String, default="{}") # JSON string of lang:code
+    companies = Column(String, default="[]") # JSON string array of company-style labels
+    status = Column(String, default="published") # "published" or "draft" (AI-generated, awaiting review)
 
     # Relationship link to child test cases
     test_cases = relationship("TestCase", back_populates="problem", cascade="all, delete-orphan")
+
+class ComplexityAnalysis(Base):
+    """Cached Gemini complexity analysis, keyed by a hash of language + code."""
+    __tablename__ = "complexity_analyses"
+
+    code_hash = Column(String, primary_key=True)
+    result = Column(String, nullable=False)  # JSON string
 
 class TestCase(Base):
     __tablename__ = "test_cases"
@@ -50,4 +59,4 @@ class TestCase(Base):
     inputs = Column(String, nullable=False)      # JSON string representation like "[5, 3]"
     expected = Column(String, nullable=False)    # Raw expected answer string like "8"
 
-    problem = relationship("Problem", back_populates="test_cases")
+    problem = relationship("Problem", back_populates="test_cases")

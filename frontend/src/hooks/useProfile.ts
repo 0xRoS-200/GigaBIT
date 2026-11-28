@@ -16,7 +16,7 @@ export interface UserProfile {
   role?: string;
 }
 
-const API_BASE = `http://${window.location.hostname}:8000`;
+import { API_BASE } from '../lib/api';
 
 export function useProfile() {
   const [profile, setProfile] = useState<UserProfile | null>(null);

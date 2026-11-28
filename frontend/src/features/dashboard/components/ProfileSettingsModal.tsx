@@ -153,7 +153,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({ isOp
             <button 
               type="submit"
               disabled={loading}
-              className="px-6 py-2.5 bg-accent-primary hover:bg-emerald-500 text-black font-bold text-sm rounded-xl shadow-[0_0_15px_rgba(52,211,153,0.3)] transition-all flex items-center gap-2"
+              className="px-6 py-2.5 bg-accent-primary hover:bg-orange-500 text-black font-bold text-sm rounded-xl shadow-[0_0_15px_rgba(251,146,60,0.3)] transition-all flex items-center gap-2"
             >
               {loading ? "Saving..." : <><Save className="w-4 h-4" /> Save Profile</>}
             </button>

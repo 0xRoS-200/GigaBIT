@@ -224,7 +224,7 @@ export class Surface {
     ctx.globalCompositeOperation = 'source-over';
     
     if(this.gradient) ctx.fillStyle = this.gradient;
-    ctx.strokeStyle = 'rgba(74, 222, 128, 0.9)';
+    ctx.strokeStyle = 'rgba(251,146,60, 0.9)';
     ctx.lineWidth = 2;
     this.draw(ops, ctx);
     ctx.fill();
@@ -302,7 +302,7 @@ export class Surface {
     if (ctx) {
       this.gradient = ctx.createLinearGradient(0, 0, 0, value * 0.38);
       this.gradient.addColorStop(0, '#f8fafc');
-      this.gradient.addColorStop(1, '#4ade80');
+      this.gradient.addColorStop(1, '#fb923c');
     }
   }
   get height() { return this._height; }
@@ -358,7 +358,7 @@ export const InteractiveBackground: React.FC = () => {
         ref={canvasRef} 
         className="absolute inset-0 w-full h-full z-0 pointer-events-none" 
         style={{ 
-          filter: 'drop-shadow(0px 0px 15px rgba(74,222,128,0.5))',
+          filter: 'drop-shadow(0px 0px 15px rgba(251,146,60,0.5))',
           willChange: 'transform',
           transform: 'translateZ(0)'
         }} 

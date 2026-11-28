@@ -20,3 +20,4 @@ class ProblemCreate(BaseModel):
     constraints: str = "[]"
     starter_code: str = "{}"
     solution_code: str = "{}"
+    companies: str = "[]"

@@ -3,7 +3,7 @@ import axios from 'axios';
 import type { EvalResult } from '../types';
 import { supabase } from '../lib/supabase';
 
-const API_BASE = `http://${window.location.hostname}:8000`;
+import { API_BASE } from '../lib/api';
 
 export function useEvaluate() {
   const [loading, setLoading] = useState(false);

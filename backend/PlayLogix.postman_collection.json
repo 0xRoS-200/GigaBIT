@@ -1,8 +1,8 @@
 {
 	"info": {
-		"_postman_id": "gigabit-core-evaluator-id",
-		"name": "GigaBIT Hackathon Engine Core",
-		"description": "Automated Sandbox Evaluation API Gateway designed for Bangalore Institute of Technology Hackathons. Relational DBMS connected via SQLite + Judge0 Container hypervisor tracking.",
+		"_postman_id": "playlogix-core-evaluator-id",
+		"name": "PlayLogix Hackathon Engine Core",
+		"description": "Automated Sandbox Evaluation API Gateway designed for PlayLogix Hackathons. Relational DBMS connected via SQLite + Judge0 Container hypervisor tracking.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [

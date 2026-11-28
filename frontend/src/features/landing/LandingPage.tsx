@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react';
+import { AppleButton } from '../../components/ui/AppleButton';
+import { GlassCard } from '../../components/liquid-glass';
 import gsap from 'gsap';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Heart } from 'lucide-react';
@@ -236,7 +238,7 @@ class Surface {
     ctx.globalCompositeOperation = 'source-over';
     
     if(this.gradient) ctx.fillStyle = this.gradient;
-    ctx.strokeStyle = 'rgba(74, 222, 128, 0.9)';
+    ctx.strokeStyle = 'rgba(251,146,60, 0.9)';
     ctx.lineWidth = 2;
     this.draw(ops, ctx);
     ctx.fill();
@@ -317,7 +319,7 @@ class Surface {
     if (ctx) {
       this.gradient = ctx.createLinearGradient(0, 0, 0, value * 0.38);
       this.gradient.addColorStop(0, '#f8fafc');
-      this.gradient.addColorStop(1, '#4ade80');
+      this.gradient.addColorStop(1, '#fb923c');
     }
   }
   get height() { return this._height; }
@@ -482,7 +484,7 @@ export function LandingPage() {
         ref={canvasRef} 
         className="absolute inset-0 w-full h-full z-0 pointer-events-none" 
         style={{ 
-          filter: 'drop-shadow(0px 0px 15px rgba(74,222,128,0.5))',
+          filter: 'drop-shadow(0px 0px 15px rgba(251,146,60,0.5))',
           willChange: 'transform',
           transform: 'translateZ(0)'
         }} 
@@ -504,12 +506,12 @@ export function LandingPage() {
       </div>
 
       <section className="hero-section absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-4">
-        <img src="/bitlogo.png" className="hero-logo w-20 md:w-24 mb-6" alt="BIT Logo" />
+        <img src="/logo.svg" className="hero-logo w-20 md:w-24 mb-6" alt="PlayLogix Logo" />
 
         <h1 className="hero-text text-4xl sm:text-5xl md:text-6xl font-black leading-tight">
           <SplitText text="Welcome to " />
-          <span className="text-[#4ade80]">
-            <SplitText text="GigaBIT." />
+          <span className="text-[#fb923c]">
+            <SplitText text="PlayLogix." />
           </span>
         </h1>
 
@@ -517,12 +519,14 @@ export function LandingPage() {
           Hackathons. Built different.
         </p>
 
-        <button
+        <AppleButton
+          size="lg"
+          icon={<ArrowRight />}
           onClick={() => navigate('/dashboard')}
-          className="hero-cta mt-6 px-6 py-3 bg-white text-black rounded-xl flex items-center gap-2 pointer-events-auto"
+          className="hero-cta mt-6 pointer-events-auto"
         >
-          Start Building <ArrowRight size={18} />
-        </button>
+          Start Building
+        </AppleButton>
       </section>
 
       <section className="scrub-section absolute inset-0 z-10 flex items-center justify-center opacity-0 bg-black text-white">
@@ -536,11 +540,11 @@ export function LandingPage() {
           {[
             "⚡ 24-Hour Vibe Coding",
             "🤖 Advanced GenAI",
-            "🏆 Judged by BIT Professors"
+            "🏆 Judged by PlayLogix Experts"
           ].map((f, i) => (
-            <div key={i} className="feature-card p-6 md:p-8 bg-white/10 backdrop-blur-sm border border-white/20 text-white rounded-2xl shadow-xl text-center">
+            <GlassCard key={i} live tint={0.25} className="feature-card p-6 md:p-8 text-white text-center font-semibold">
               {f}
-            </div>
+            </GlassCard>
           ))}
         </div>
       </section>
@@ -559,7 +563,7 @@ export function LandingPage() {
 
       <footer className="absolute bottom-6 w-full flex justify-center opacity-0 z-20">
         <p className="flex items-center gap-2 text-gray-400">
-          Made with <Heart size={16} className="text-red-500 fill-current" /> by students of BIT
+          Made with <Heart size={16} className="text-red-500 fill-current" /> by the PlayLogix team
         </p>
       </footer>
 

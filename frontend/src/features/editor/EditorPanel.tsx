@@ -9,7 +9,7 @@ function registerThemes(monaco: Monaco) {
   if (themeRegistered) return;
   themeRegistered = true;
 
-  monaco.editor.defineTheme('gigabit-sharath-os', {
+  monaco.editor.defineTheme('playlogix-sharath-os', {
     base: 'vs-dark',
     inherit: true,
     rules: [
@@ -38,7 +38,7 @@ function registerThemes(monaco: Monaco) {
     },
   });
 
-  monaco.editor.defineTheme('gigabit-usha-se', {
+  monaco.editor.defineTheme('playlogix-usha-se', {
     base: 'vs',
     inherit: true,
     rules: [
@@ -67,7 +67,7 @@ function registerThemes(monaco: Monaco) {
     },
   });
 
-  monaco.editor.defineTheme('gigabit-thanuja-python', {
+  monaco.editor.defineTheme('playlogix-thanuja-python', {
     base: 'vs-dark',
     inherit: true,
     rules: [
@@ -96,7 +96,7 @@ function registerThemes(monaco: Monaco) {
     },
   });
 
-  monaco.editor.defineTheme('gigabit-swetha-dbms', {
+  monaco.editor.defineTheme('playlogix-swetha-dbms', {
     base: 'vs',
     inherit: true,
     rules: [
@@ -125,7 +125,7 @@ function registerThemes(monaco: Monaco) {
     },
   });
 
-  monaco.editor.defineTheme('gigabit-panchami-dbms', {
+  monaco.editor.defineTheme('playlogix-panchami-dbms', {
     base: 'vs',
     inherit: true,
     rules: [
@@ -154,7 +154,7 @@ function registerThemes(monaco: Monaco) {
     },
   });
 
-  monaco.editor.defineTheme('gigabit-ranganath-web', {
+  monaco.editor.defineTheme('playlogix-ranganath-web', {
     base: 'vs-dark',
     inherit: true,
     rules: [
@@ -183,7 +183,7 @@ function registerThemes(monaco: Monaco) {
     },
   });
 
-  monaco.editor.defineTheme('gigabit-placement-cell', {
+  monaco.editor.defineTheme('playlogix-placement-cell', {
     base: 'vs',
     inherit: true,
     rules: [
@@ -212,7 +212,7 @@ function registerThemes(monaco: Monaco) {
     },
   });
 
-  monaco.editor.defineTheme('gigabit-madhu-hod', {
+  monaco.editor.defineTheme('playlogix-madhu-hod', {
     base: 'vs',
     inherit: true,
     rules: [

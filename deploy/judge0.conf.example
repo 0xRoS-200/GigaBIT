@@ -1,0 +1,13 @@
+# Copy to judge0.conf and change both passwords.
+REDIS_HOST=redis
+REDIS_PORT=6379
+REDIS_PASSWORD=change-me-redis
+
+POSTGRES_HOST=db
+POSTGRES_PORT=5432
+POSTGRES_DB=judge0
+POSTGRES_USER=judge0
+POSTGRES_PASSWORD=change-me-postgres
+
+# Judge0 is not published outside the VM, so authentication is optional here.
+RAILS_ENV=production

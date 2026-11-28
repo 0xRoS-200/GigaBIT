@@ -1,23 +1,37 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, Circle, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CheckCircle2, Circle, ChevronLeft, ChevronRight, Bookmark } from 'lucide-react';
 import { useProblems } from '../../../hooks/useProblems';
+import { useSavedProblems } from '../../../hooks/useSavedProblems';
+import { GlassTabs } from '../../../components/liquid-glass';
+
+type Level = 'All' | 'Easy' | 'Medium' | 'Hard';
 
 interface ProblemSetProps {
   onProblemSelect?: () => void;
   currentProblemId?: number;
+  savedOnly?: boolean;
 }
 
-export const ProblemSet: React.FC<ProblemSetProps> = ({ onProblemSelect, currentProblemId }) => {
+export const ProblemSet: React.FC<ProblemSetProps> = ({ onProblemSelect, currentProblemId, savedOnly = false }) => {
   const navigate = useNavigate();
-  const { problems, loading, error } = useProblems();
-  const [currentPage, setCurrentPage] = useState(1);
+  const { problems: allProblems, loading, error } = useProblems();
+  const { saved, isSaved, toggle } = useSavedProblems();
+  const [level, setLevel] = useState<Level>('All');
+  const base = savedOnly ? allProblems.filter((p) => saved.includes(p.id)) : allProblems;
+  const [selectedCompany, setCompany] = useState<string | null>(null);
+  const companies = Array.from(new Set(base.flatMap((p) => p.companies ?? []))).sort();
+  // A selection whose chip has disappeared (e.g. its last saved problem was unsaved) no longer applies.
+  const company = selectedCompany && companies.includes(selectedCompany) ? selectedCompany : null;
+  const problems = base.filter((p) => (level === 'All' || p.difficulty === level) && (!company || (p.companies ?? []).includes(company)));
+  const [requestedPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
   if (loading) return <div className="p-8 text-center text-text-muted">Loading problems...</div>;
   if (error) return <div className="p-8 text-center text-rose-500">Failed to load problems: {error}</div>;
 
   const totalPages = Math.ceil((problems?.length || 0) / itemsPerPage);
+  const currentPage = Math.min(requestedPage, Math.max(1, totalPages));
   const startIndex = (currentPage - 1) * itemsPerPage;
   const currentProblems = problems.slice(startIndex, startIndex + itemsPerPage);
 
@@ -28,7 +42,36 @@ export const ProblemSet: React.FC<ProblemSetProps> = ({ onProblemSelect, current
 
   return (
     <div className="bg-bg-panel border border-border-muted rounded-2xl p-6 shadow-lg">
-      <h2 className="text-text-base font-semibold text-lg mb-6">Problems</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <h2 className="text-text-base font-semibold text-lg">{savedOnly ? 'Saved Problems' : 'Problems'}</h2>
+        <GlassTabs<Level>
+          aria-label="Filter by difficulty"
+          value={level}
+          onValueChange={(v) => { setLevel(v); setCurrentPage(1); }}
+          options={[
+            { value: 'All', label: 'All' },
+            { value: 'Easy', label: 'Easy' },
+            { value: 'Medium', label: 'Medium' },
+            { value: 'Hard', label: 'Hard' },
+          ]}
+        />
+      </div>
+
+      {companies.length > 0 && (
+        <div className="flex flex-wrap gap-2 mb-6" role="group" aria-label="Filter by company">
+          {[null, ...companies].map((c) => (
+            <button
+              key={c ?? 'all'}
+              type="button"
+              onClick={() => { setCompany(c); setCurrentPage(1); }}
+              aria-pressed={company === c}
+              className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${company === c ? 'bg-accent-primary text-white border-accent-primary' : 'bg-bg-panel text-text-muted border-border-subtle hover:text-text-base'}`}
+            >
+              {c ?? 'All companies'}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 bg-bg-input p-4 rounded-xl border border-border-subtle">
         <div className="text-text-base text-sm mb-2 sm:mb-0">
@@ -58,6 +101,7 @@ export const ProblemSet: React.FC<ProblemSetProps> = ({ onProblemSelect, current
               <th className="py-3 px-4 font-medium">Title</th>
               <th className="py-3 px-4 font-medium flex items-center gap-1 cursor-pointer hover:text-text-base">Topic <span className="text-[10px]">↕</span></th>
               <th className="py-3 px-4 font-medium flex items-center gap-1 cursor-pointer hover:text-text-base">Difficulty <span className="text-[10px]">↕</span></th>
+              <th className="py-3 px-4 font-medium w-16 text-center">Save</th>
             </tr>
           </thead>
           <tbody>
@@ -79,6 +123,9 @@ export const ProblemSet: React.FC<ProblemSetProps> = ({ onProblemSelect, current
                   </td>
                   <td className="py-4 px-4 font-medium text-text-base">
                     {prob.title}
+                    {(prob.companies ?? []).map((c) => (
+                      <span key={c} className="ml-2 text-[10px] font-semibold uppercase tracking-wide text-text-dim border border-border-subtle rounded px-1.5 py-0.5">{c}</span>
+                    ))}
                   </td>
                   <td className="py-4 px-4 text-text-muted">
                     {prob.tags[0] || 'General'}
@@ -92,11 +139,27 @@ export const ProblemSet: React.FC<ProblemSetProps> = ({ onProblemSelect, current
                       {prob.difficulty}
                     </span>
                   </td>
+                  <td className="py-4 px-4 text-center">
+                    <button
+                      type="button"
+                      aria-label={isSaved(prob.id) ? 'Remove from saved' : 'Save problem'}
+                      aria-pressed={isSaved(prob.id)}
+                      onClick={(e) => { e.stopPropagation(); toggle(prob.id); }}
+                      className="p-1 rounded-md text-text-dim hover:text-accent-primary transition-colors cursor-pointer"
+                    >
+                      <Bookmark className={`w-5 h-5 ${isSaved(prob.id) ? 'fill-accent-primary text-accent-primary' : ''}`} />
+                    </button>
+                  </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
+        {problems.length === 0 && (
+          <div className="py-16 text-center text-text-muted text-sm">
+            {savedOnly && base.length === 0 ? 'Nothing saved yet. Tap the bookmark on any problem to keep it here.' : 'No problems match this filter.'}
+          </div>
+        )}
       </div>
 
       {totalPages > 1 && (

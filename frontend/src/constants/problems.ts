@@ -1,6 +1,7 @@
 import type { Problem } from '../types';
 
-export const PROBLEMS: Problem[] = [
+// Legacy static list, no longer used by the app (problems come from the API).
+export const PROBLEMS: Omit<Problem, 'problem_key' | 'companies'>[] = [
   {
     id: 1,
     key: 'two_sum',
@@ -1084,5 +1085,5 @@ public:
   }
 ];
 
-export const getProblemById = (id: number): Problem | undefined =>
+export const getProblemById = (id: number): (typeof PROBLEMS)[number] | undefined =>
   PROBLEMS.find((p) => p.id === id);

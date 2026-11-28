@@ -4,13 +4,13 @@ from database.connection import engine, Base, SessionLocal
 from database.models import Problem, TestCase
 
 def seed_database():
-    database_file = "./gigabit.db"
+    database_file = "./playlogix.db"
     
     # Clean recreate: Delete old database file if it exists to clear corrupted mappings
     if os.path.exists(database_file):
         try:
             os.remove(database_file)
-            print("🧹 Flushed existing gigabit.db binary tracking storage.")
+            print("🧹 Flushed existing playlogix.db binary tracking storage.")
         except PermissionError:
             print("⚠️ Database busy. Make sure Uvicorn is paused before seeding.")
             return
@@ -53,7 +53,7 @@ def seed_database():
 
     db.commit()
     db.close()
-    print("✅ GigaBIT Database successfully populated with cross-language test matrices.")
+    print("✅ PlayLogix Database successfully populated with cross-language test matrices.")
 
 if __name__ == "__main__":
     seed_database()
