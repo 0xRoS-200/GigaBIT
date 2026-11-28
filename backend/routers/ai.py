@@ -6,6 +6,7 @@ from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from config.settings import settings
@@ -73,15 +74,19 @@ def analyze_complexity(
     context = ""
     if req.problem_key:
         problem = db.query(Problem).filter(Problem.problem_key == req.problem_key).first()
-        if problem:
+        if problem and (problem.status != "draft" or current_user.role == "admin"):
             context = f"Problem: {problem.title}\n{problem.description[:1500]}\n\n"
 
     prompt = f"{context}Language: {req.language}\n\n<code>\n{req.code}\n</code>"
     result = generate_json(_ANALYZE_SYSTEM, prompt, _ANALYZE_SCHEMA, temperature=0.1)
     clean = {k: str(result.get(k, ""))[:600] for k in _ANALYZE_SCHEMA["required"]}
 
-    db.merge(ComplexityAnalysis(code_hash=code_hash, result=json.dumps(clean)))
-    db.commit()
+    try:
+        db.merge(ComplexityAnalysis(code_hash=code_hash, result=json.dumps(clean)))
+        db.commit()
+    except IntegrityError:
+        # A concurrent identical request cached it first; the analysis itself is still valid.
+        db.rollback()
     return clean
 
 

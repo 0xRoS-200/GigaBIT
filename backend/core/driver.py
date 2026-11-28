@@ -3,7 +3,7 @@ import json
 def generate_driver(language: str, function_name: str, inputs: list) -> tuple[str, str]:
     
     if language == "python3":
-        args_str = ", ".join(json.dumps(x) for x in inputs)
+        args_str = ", ".join(repr(x) for x in inputs)
         suffix = f"\nif __name__ == '__main__':\n    res = {function_name}({args_str})\n    if isinstance(res, list):\n        print('[' + ', '.join(map(str, res)) + ']')\n    elif isinstance(res, bool):\n        print(str(res).lower())\n    else:\n        print(res)\n"
         return "", suffix
         

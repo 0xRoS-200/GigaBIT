@@ -41,8 +41,12 @@ export function Workspace() {
   const [isProblemListOpen, setIsProblemListOpen] = useState(false);
 
   if (problem && `${problem.id}-${language}` !== prevKey) {
-    setPrevKey(`${problem.id}-${language}`);
-    setCode(starterFor(problem, language));
+    // Generated problems only ship Python starter code, so fall back to a language that has some.
+    const available = Object.keys(problem.starterCode ?? {});
+    const lang = problem.starterCode?.[language] === undefined && available.length > 0 ? available[0] : language;
+    setPrevKey(`${problem.id}-${lang}`);
+    if (lang !== language) setLanguage(lang);
+    setCode(starterFor(problem, lang));
   }
 
   useEffect(() => {

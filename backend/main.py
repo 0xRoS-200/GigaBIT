@@ -63,7 +63,7 @@ async def process_candidate_submission(
         )
 
     problem = db.query(Problem).filter(Problem.problem_key == problem_key).first()
-    if not problem:
+    if not problem or (problem.status == "draft" and current_user.role != "admin"):
         raise HTTPException(status_code=404, detail=f"Challenge key '{problem_key}' not discovered.")
 
     from concurrent.futures import ThreadPoolExecutor

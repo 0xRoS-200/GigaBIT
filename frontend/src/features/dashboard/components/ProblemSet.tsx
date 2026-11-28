@@ -19,16 +19,19 @@ export const ProblemSet: React.FC<ProblemSetProps> = ({ onProblemSelect, current
   const { saved, isSaved, toggle } = useSavedProblems();
   const [level, setLevel] = useState<Level>('All');
   const base = savedOnly ? allProblems.filter((p) => saved.includes(p.id)) : allProblems;
-  const [company, setCompany] = useState<string | null>(null);
+  const [selectedCompany, setCompany] = useState<string | null>(null);
   const companies = Array.from(new Set(base.flatMap((p) => p.companies ?? []))).sort();
+  // A selection whose chip has disappeared (e.g. its last saved problem was unsaved) no longer applies.
+  const company = selectedCompany && companies.includes(selectedCompany) ? selectedCompany : null;
   const problems = base.filter((p) => (level === 'All' || p.difficulty === level) && (!company || (p.companies ?? []).includes(company)));
-  const [currentPage, setCurrentPage] = useState(1);
+  const [requestedPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
   if (loading) return <div className="p-8 text-center text-text-muted">Loading problems...</div>;
   if (error) return <div className="p-8 text-center text-rose-500">Failed to load problems: {error}</div>;
 
   const totalPages = Math.ceil((problems?.length || 0) / itemsPerPage);
+  const currentPage = Math.min(requestedPage, Math.max(1, totalPages));
   const startIndex = (currentPage - 1) * itemsPerPage;
   const currentProblems = problems.slice(startIndex, startIndex + itemsPerPage);
 
