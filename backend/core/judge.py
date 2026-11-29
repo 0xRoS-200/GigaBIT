@@ -16,7 +16,23 @@ def _judge_headers() -> dict:
 
 JUDGE_OFFLINE = "JUDGE_OFFLINE"
 
+INTERNAL_ERROR = "INTERNAL ERROR"
+INTERNAL_ERROR_RETRIES = 2
+
+
 def evaluate_against_sandbox(final_code: str, language_key: str, expected_output: str) -> dict:
+    """Run one submission. Judge0 occasionally reports a one-off INTERNAL ERROR (its sandbox failing to
+    start when many jobs overlap), which says nothing about the code, so those runs are retried."""
+    result = _evaluate_once(final_code, language_key, expected_output)
+    for _ in range(INTERNAL_ERROR_RETRIES):
+        if result.get("status") != INTERNAL_ERROR:
+            break
+        time.sleep(0.5)
+        result = _evaluate_once(final_code, language_key, expected_output)
+    return result
+
+
+def _evaluate_once(final_code: str, language_key: str, expected_output: str) -> dict:
     submit_url = settings.JUDGE0_SUBMIT_URL
     result_url  = settings.JUDGE0_RESULT_URL
 

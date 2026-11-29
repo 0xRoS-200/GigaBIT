@@ -57,6 +57,7 @@ services:
     volumes:
       - ./judge0.conf:/judge0.conf:ro
       - /sys/fs/cgroup:/sys/fs/cgroup:rw
+      - ./isolate.cf:/usr/local/etc/isolate:ro
     depends_on:
       - db
       - redis
@@ -72,6 +73,7 @@ services:
     volumes:
       - ./judge0.conf:/judge0.conf:ro
       - /sys/fs/cgroup:/sys/fs/cgroup:rw
+      - ./isolate.cf:/usr/local/etc/isolate:ro
     depends_on:
       - db
       - redis

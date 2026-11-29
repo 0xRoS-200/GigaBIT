@@ -44,6 +44,10 @@ The free trial ($300, 90 days) needs a card for verification. In the console, Co
 
 A running `e2-medium` costs roughly 3 to 4 cents an hour. **Stop the VM from the console when you are not using it**: a stopped VM only pays for its disk. Also set a billing budget alert, and consider an Instance schedule (Compute Engine, Instance schedules) that stops the VM every night so you cannot forget.
 
+### Judge0's sandbox limit (already handled)
+
+The Judge0 image allows only 1000 sandbox boxes and uses each submission's id as its box number, so after the 1000th stored submission every run failed with "No such file or directory /box/script.py" (shown as INTERNAL ERROR). `deploy/isolate.cf` raises that limit and `docker-compose.yml` mounts it into the Judge0 containers. Each test case is one submission, so without it a real site stops working after roughly 200 user submits. If you ever see INTERNAL ERROR on every run, check that this mount is in place.
+
 ## 2. A hostname for HTTPS
 
 The Vercel site is HTTPS, so the API must be too. Caddy gets a certificate automatically if a hostname points at the VM.

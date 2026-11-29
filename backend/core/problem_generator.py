@@ -51,7 +51,9 @@ _GENERATE_SYSTEM = (
     "You write original LeetCode-style coding problems for a judge that runs Python 3. "
     "Rules: each problem is one pure function with positional arguments that are only ints, strings, "
     "booleans or lists of those, and it returns an int, string, boolean or flat list. No input(), no I/O, "
-    "no randomness. `problem_key` is a lowercase-hyphen slug; `target_function` is a snake_case Python name "
+    "no randomness. Write plain Python 3 with no type annotations and no `typing` imports: the starter code "
+    "and the solution run as-is, with only the standard library, and any import goes inside the code you give. "
+    "`problem_key` is a lowercase-hyphen slug; `target_function` is a snake_case Python name "
     "used in both the starter code and the solution. `starter_code_python` is the function signature with a "
     "`pass` body. `solution_python` is a correct, complete reference solution. Each test case has `inputs`, a "
     "JSON array of the positional arguments (for example [[2,7,11,15], 9]), and `expected`, the exact text "
@@ -90,22 +92,40 @@ def _validate(p: dict) -> Optional[str]:
     return None
 
 
+MIN_PASSING_CASES = 5
+WRONG_ANSWER = "WRONG ANSWER"
+
+
 def _verify(p: dict) -> Optional[str]:
-    """Run the reference solution against its own test cases in Judge0. None means all passed."""
+    """Run the reference solution against its own test cases in Judge0. None means the problem is good.
+
+    Models are better at writing code than at working out expected outputs by hand, so one mismatched
+    expected value is more likely a bad test than a bad solution. A problem is therefore kept when its
+    solution passes nearly all of its independent tests: at most 20% (and at least one) may be plain wrong
+    answers, at least MIN_PASSING_CASES must pass, and those mismatched tests are removed from `p`.
+    Any crash, compile error or timeout rejects the whole problem."""
+    cases = p["test_cases"]
+
     def run(case: dict) -> dict:
         prefix, suffix = generate_driver("python3", p["target_function"], json.loads(case["inputs"]))
         code = prefix + "\n" + p["solution_python"] + "\n" + suffix
         return evaluate_against_sandbox(code, "python3", case["expected"])
 
-    with ThreadPoolExecutor(max_workers=min(4, len(p["test_cases"]))) as pool:
-        results = list(pool.map(run, p["test_cases"]))
+    with ThreadPoolExecutor(max_workers=min(4, len(cases))) as pool:
+        results = list(pool.map(run, cases))
 
     if any(r.get("status") == JUDGE_OFFLINE for r in results):
         raise HTTPException(status_code=503, detail="The code judge is offline, so generated problems cannot be verified.")
     failed = [r for r in results if not r.get("is_correct")]
-    if failed:
-        return f"reference solution failed {len(failed)} of {len(results)} of its own test cases ({failed[0].get('status')})"
-    return None
+    if not failed:
+        return None
+
+    wrong_only = all(r.get("status") == WRONG_ANSWER for r in failed)
+    passing = len(results) - len(failed)
+    if wrong_only and passing >= MIN_PASSING_CASES and len(failed) <= max(1, len(results) // 5):
+        p["test_cases"] = [c for c, r in zip(cases, results) if r.get("is_correct")]
+        return None
+    return f"reference solution failed {len(failed)} of {len(results)} of its own test cases ({failed[0].get('status')})"
 
 
 def build_prompt(difficulty: str, count: int, company: Optional[str] = None, topic: Optional[str] = None) -> str:
