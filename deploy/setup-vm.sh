@@ -54,6 +54,7 @@ ask() {
 }
 
 main() {
+  local warn_fixed_ip=""
   [ "$(id -u)" -ne 0 ] || { echo "Run this as your normal user, not root (it uses sudo where needed)."; exit 1; }
 
   say "Installing Docker and git"
@@ -75,9 +76,17 @@ main() {
   chmod 600 "$BE" "$DEP" "$J0"
 
   say "Your settings (secret values are not shown as you type)"
-  ask "$DEP" DUCKDNS_DOMAIN "DuckDNS name, without .duckdns.org (create one at duckdns.org)"
-  ask "$DEP" DUCKDNS_TOKEN  "DuckDNS token" secret
-  set_env "$DEP" API_DOMAIN "$(get_env "$DEP" DUCKDNS_DOMAIN).duckdns.org"
+  ask "$DEP" DUCKDNS_DOMAIN "DuckDNS name without .duckdns.org (press Enter to skip if this VM has a fixed IP, like an AWS Elastic IP)"
+  if [ -n "$(get_env "$DEP" DUCKDNS_DOMAIN)" ]; then
+    ask "$DEP" DUCKDNS_TOKEN "DuckDNS token" secret
+    set_env "$DEP" API_DOMAIN "$(get_env "$DEP" DUCKDNS_DOMAIN).duckdns.org"
+  else
+    local ip
+    ip="$(curl -fsS --max-time 10 https://checkip.amazonaws.com | tr -d '[:space:]')"
+    [ -n "$ip" ] || { echo "Could not work out this VM's public IP. Set a DuckDNS name instead."; exit 1; }
+    set_env "$DEP" API_DOMAIN "$ip.sslip.io"
+    warn_fixed_ip="$ip"
+  fi
   ask "$BE" SUPABASE_URL      "Supabase URL (https://xxxx.supabase.co)"
   ask "$BE" SUPABASE_ANON_KEY "Supabase anon / publishable key" secret
   ask "$BE" DATABASE_URL      "Supabase Session-pooler connection string" secret
@@ -99,11 +108,16 @@ main() {
     set_env "$J0" POSTGRES_PASSWORD "$(openssl rand -hex 16)"
   fi
 
-  say "Pointing $(get_env "$DEP" API_DOMAIN) at this VM, and again on every boot"
-  chmod +x "$DIR/deploy/duckdns.sh"
-  "$DIR/deploy/duckdns.sh"
-  ( crontab -l 2>/dev/null | grep -v "duckdns.sh" || true
-    echo "@reboot sleep 20 && $DIR/deploy/duckdns.sh >> $HOME/duckdns.log 2>&1" ) | crontab -
+  if [ -n "$(get_env "$DEP" DUCKDNS_DOMAIN)" ]; then
+    say "Pointing $(get_env "$DEP" API_DOMAIN) at this VM, and again on every boot"
+    chmod +x "$DIR/deploy/duckdns.sh"
+    "$DIR/deploy/duckdns.sh"
+    ( crontab -l 2>/dev/null | grep -v "duckdns.sh" || true
+      echo "@reboot sleep 20 && $DIR/deploy/duckdns.sh >> $HOME/duckdns.log 2>&1" ) | crontab -
+  else
+    say "Using $(get_env "$DEP" API_DOMAIN) (fixed IP)"
+    echo "This works only while the VM keeps the IP $warn_fixed_ip. On AWS, attach an Elastic IP before relying on it."
+  fi
 
   say "Starting everything (the first run downloads about 14 GB, so allow 10 minutes or more)"
   ( cd "$DIR/deploy" && sudo docker compose up -d --build )

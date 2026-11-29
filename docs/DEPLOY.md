@@ -44,6 +44,20 @@ The free trial ($300, 90 days) needs a card for verification. In the console, Co
 
 A running `e2-medium` costs roughly 3 to 4 cents an hour. **Stop the VM from the console when you are not using it**: a stopped VM only pays for its disk. Also set a billing budget alert, and consider an Instance schedule (Compute Engine, Instance schedules) that stops the VM every night so you cannot forget.
 
+### On AWS (with Activate credits)
+
+Credits apply to EC2 and most other services; check Billing, Credits for the eligible list and the expiry date, and set a Budgets alert. In the EC2 console, Launch instance:
+
+- **Region:** the closest to your users (Mumbai, `ap-south-1`, for India).
+- **Image:** Ubuntu Server 24.04 LTS, **x86_64** (not an ARM/Graviton type: the Judge0 image is x86).
+- **Type:** `t3.medium` (2 vCPU, 4 GB) is the minimum; `t3.large` (8 GB) gives Judge0 comfortable headroom.
+- **Storage:** 50 GB gp3. The Judge0 image alone is about 14 GB.
+- **Key pair:** create one and keep the `.pem` file; you SSH with it (`ssh -i key.pem ubuntu@<ip>`), or use the browser-based **EC2 Instance Connect**.
+- **Security group:** allow inbound 22 (SSH, ideally only from your own IP), 80 and 443 from anywhere. Nothing else; Judge0 stays private.
+- After launch, **Elastic IPs, Allocate, Associate** it to the instance so the address survives reboots. Then answer Enter at the setup script's DuckDNS question and it uses `<ip>.sslip.io`.
+
+With credits you can leave the instance running. If you stop it to save credit, an Elastic IP that is not attached to a running instance is billed, so release it or keep the instance up.
+
 ### Judge0's sandbox limit (already handled)
 
 The Judge0 image allows only 1000 sandbox boxes and uses each submission's id as its box number, so after the 1000th stored submission every run failed with "No such file or directory /box/script.py" (shown as INTERNAL ERROR). `deploy/isolate.cf` raises that limit and `docker-compose.yml` mounts it into the Judge0 containers. Each test case is one submission, so without it a real site stops working after roughly 200 user submits. If you ever see INTERNAL ERROR on every run, check that this mount is in place.
