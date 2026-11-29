@@ -44,19 +44,16 @@ The free trial ($300, 90 days) needs a card for verification. In the console, Co
 
 A running `e2-medium` costs roughly 3 to 4 cents an hour. **Stop the VM from the console when you are not using it**: a stopped VM only pays for its disk. Also set a billing budget alert, and consider an Instance schedule (Compute Engine, Instance schedules) that stops the VM every night so you cannot forget.
 
-### On AWS (with Activate credits)
+### On AWS (free-plan credits, zero out-of-pocket cost)
 
-Credits apply to EC2 and most other services; check Billing, Credits for the eligible list and the expiry date, and set a Budgets alert. In the EC2 console, Launch instance:
+The full step-by-step plan, with costs and the routine for starting and stopping the server, is in [AWS-LAUNCH-CHECKLIST.md](AWS-LAUNCH-CHECKLIST.md). In short:
 
-- **Region:** the closest to your users (Mumbai, `ap-south-1`, for India).
-- **Image:** Ubuntu Server 24.04 LTS, **x86_64** (not an ARM/Graviton type: the Judge0 image is x86).
-- **Type:** `t3.medium` (2 vCPU, 4 GB) is the minimum; `t3.large` (8 GB) gives Judge0 comfortable headroom.
-- **Storage:** 50 GB gp3. The Judge0 image alone is about 14 GB.
-- **Key pair:** create one and keep the `.pem` file; you SSH with it (`ssh -i key.pem ubuntu@<ip>`), or use the browser-based **EC2 Instance Connect**.
-- **Security group:** allow inbound 22 (SSH, ideally only from your own IP), 80 and 443 from anywhere. Nothing else; Judge0 stays private.
-- After launch, **Elastic IPs, Allocate, Associate** it to the instance so the address survives reboots. Then answer Enter at the setup script's DuckDNS question and it uses `<ip>.sslip.io`.
-
-With credits you can leave the instance running. If you stop it to save credit, an Elastic IP that is not attached to a running instance is billed, so release it or keep the instance up.
+- **Region:** your AWS project's single Region (for example `ap-southeast-2`). All resources must be created there.
+- **Server:** Ubuntu 24.04 **x86_64** (the Judge0 image is x86) on a free-tier-eligible type. Judge0 needs about 3 GB of RAM under load, so use `m7i-flex.large` (8 GB) or `c7i-flex.large` (4 GB); 2 GB types are too small.
+- **Disk:** 30 GB gp3 (the first setup briefly holds the 14 GB stock Judge0 image before shrinking it to 3.6 GB).
+- **Security group:** ports 80 and 443 from anywhere, 22 only from your own IP. Nothing else.
+- **No Elastic IP:** one that is not attached to a running server is billed. Use a free DuckDNS name instead; the setup script updates it on every boot.
+- **Credits last longer if the server is not always on.** The setup script installs a timer that powers the VM off 1 hour after each boot (`AUTOSTOP_MINUTES`, 0 disables it). Extend a session with `sudo shutdown -h +60`; cancel with `sudo shutdown -c`.
 
 ### Judge0's sandbox limit (already handled)
 
