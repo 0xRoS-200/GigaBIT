@@ -3,6 +3,7 @@ import { ThumbsUp, ThumbsDown, Share2, Star, ChevronDown } from 'lucide-react';
 import type { Problem } from '../../types';
 import { Badge } from '../../components/ui/Badge';
 import { AnimatedContent } from '../../components/ui/AnimatedContent';
+import { Markdown, stripTicks } from '../../components/ui/Markdown';
 
 interface Props {
   problem: Problem;
@@ -39,9 +40,9 @@ export function Description({ problem }: Props) {
           </div>
         </div>
 
-        <div
-          className="text-[13px] leading-[1.8] text-[var(--text-muted)] [&_code]:bg-[var(--bg-input)] [&_code]:text-[var(--text-accent)] [&_code]:font-mono [&_code]:text-[11px] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_strong]:text-[var(--text-base)] [&_strong]:font-semibold"
-          dangerouslySetInnerHTML={{ __html: problem.description }}
+        <Markdown
+          text={problem.description}
+          className="flex flex-col gap-3 text-[13px] leading-[1.8] text-[var(--text-muted)] [&_code]:bg-[var(--bg-input)] [&_code]:text-[var(--text-accent)] [&_code]:font-mono [&_code]:text-[11px] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_strong]:text-[var(--text-base)] [&_strong]:font-semibold"
         />
 
         {problem.examples.map((ex, index) => (
@@ -54,7 +55,7 @@ export function Description({ problem }: Props) {
               {([['Input:', ex.input], ['Output:', ex.output]] as const).map(([key, val]) => (
                 <div key={key} className="flex items-baseline gap-2 text-[12px]">
                   <span className="font-bold text-[var(--text-base)] font-mono whitespace-nowrap">{key}</span>
-                  <code className="font-mono text-[11.5px] text-[var(--text-muted)] bg-transparent p-0">{val}</code>
+                  <code className="font-mono text-[11.5px] text-[var(--text-muted)] bg-transparent p-0">{stripTicks(val)}</code>
                 </div>
               ))}
             </div>
@@ -67,7 +68,7 @@ export function Description({ problem }: Props) {
             {problem.constraints.map((c, i) => (
               <li key={i} className="flex items-start gap-2 text-[12px] text-[var(--text-muted)]">
                 <span className="text-[var(--accent-primary)] mt-0.5 shrink-0">•</span>
-                <code className="font-mono text-[11.5px] bg-[var(--bg-input)] px-1.5 py-0.5 rounded text-[var(--text-accent)]">{c}</code>
+                <code className="font-mono text-[11.5px] bg-[var(--bg-input)] px-1.5 py-0.5 rounded text-[var(--text-accent)]">{stripTicks(c)}</code>
               </li>
             ))}
           </ul>

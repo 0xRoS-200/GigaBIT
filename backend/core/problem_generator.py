@@ -63,7 +63,9 @@ _GENERATE_SYSTEM = (
     "cases. Output must be deterministic: when a result is a collection of items or lists, state a "
     "canonical order in the description and use it in the expected output. Trees and graphs are not "
     "available as types, so encode them as lists (for example a level-order array where -1 means no node, "
-    "an edge list, or a grid) and explain the encoding in the description. The problems must be original in "
+    "an edge list, or a grid) and explain the encoding in the description. The description may use `code`, "
+    "**bold**, blank-line paragraphs and \"- \" bullet lists; constraints and example values are plain text "
+    "with no backticks. The problems must be original in "
     "wording; they are 'company style' or 'study list' problems, not copies of real interview questions."
 )
 
