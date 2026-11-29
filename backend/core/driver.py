@@ -1,15 +1,68 @@
 import json
 
+# Result formatting shared by every judged language. Lists print as [1, 2, 3]; strings inside lists are
+# double-quoted (["a", "b"]); booleans are true/false; null is null. A top-level string or number prints plainly.
+_PY_SUFFIX = """
+def _pl_fmt(x):
+    if isinstance(x, bool):
+        return 'true' if x else 'false'
+    if x is None:
+        return 'null'
+    if isinstance(x, (list, tuple)):
+        return '[' + ', '.join(_pl_fmt(i) for i in x) + ']'
+    if isinstance(x, str):
+        return __import__('json').dumps(x, ensure_ascii=False)
+    return str(x)
+
+if __name__ == '__main__':
+    res = __FN__(__ARGS__)
+    if isinstance(res, (list, tuple)):
+        print(_pl_fmt(res))
+    elif isinstance(res, bool):
+        print(str(res).lower())
+    else:
+        print(res)
+"""
+
+_JS_SUFFIX = """
+const __plFmt = (x) => Array.isArray(x) ? '[' + x.map(__plFmt).join(', ') + ']' : (typeof x === 'string' ? JSON.stringify(x) : String(x));
+const res = __FN__(__ARGS__);
+if (Array.isArray(res)) {
+  console.log(__plFmt(res));
+} else if (typeof res === 'boolean') {
+  console.log(res ? 'true' : 'false');
+} else {
+  console.log(res);
+}
+"""
+
+
+def format_result(res) -> str:
+    """What the Python driver prints for a result; used to compute expected outputs for new problems."""
+    def fmt(x):
+        if isinstance(x, bool):
+            return "true" if x else "false"
+        if x is None:
+            return "null"
+        if isinstance(x, (list, tuple)):
+            return "[" + ", ".join(fmt(i) for i in x) + "]"
+        if isinstance(x, str):
+            return json.dumps(x, ensure_ascii=False)
+        return str(x)
+    if isinstance(res, (list, tuple)):
+        return fmt(res)
+    return str(res).lower() if isinstance(res, bool) else str(res)
+
 def generate_driver(language: str, function_name: str, inputs: list) -> tuple[str, str]:
     
     if language == "python3":
         args_str = ", ".join(repr(x) for x in inputs)
-        suffix = f"\nif __name__ == '__main__':\n    res = {function_name}({args_str})\n    if isinstance(res, list):\n        print('[' + ', '.join(map(str, res)) + ']')\n    elif isinstance(res, bool):\n        print(str(res).lower())\n    else:\n        print(res)\n"
+        suffix = _PY_SUFFIX.replace("__FN__", function_name).replace("__ARGS__", args_str)
         return "", suffix
         
     elif language == "javascript":
         args_str = ", ".join(json.dumps(x) for x in inputs)
-        suffix = f"\nconst res = {function_name}({args_str});\nif (Array.isArray(res)) {{\n  console.log('[' + res.join(', ') + ']');\n}} else if (typeof res === 'boolean') {{\n  console.log(res ? 'true' : 'false');\n}} else {{\n  console.log(res);\n}}\n"
+        suffix = _JS_SUFFIX.replace("__FN__", function_name).replace("__ARGS__", args_str)
         return "", suffix
 
     elif language == "cpp":

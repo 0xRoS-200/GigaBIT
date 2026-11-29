@@ -14,7 +14,7 @@ import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from core.driver import generate_driver
+from core.driver import format_result, generate_driver
 from core.judge import JUDGE_OFFLINE, evaluate_against_sandbox
 from data.company_problems import PROBLEMS
 from database.connection import SessionLocal, engine
@@ -22,15 +22,6 @@ from database.migrate import init_schema
 from database.models import HackathonProblem, HackathonSubmission, Problem, TestCase, UserSolve
 
 LANGS = {"python3": "py", "javascript": "js"}
-
-
-def format_like_driver(res) -> str:
-    """The text the Python driver prints for a result, so expected outputs match what Judge0 sees."""
-    if isinstance(res, list):
-        return "[" + ", ".join(map(str, res)) + "]"
-    if isinstance(res, bool):
-        return str(res).lower()
-    return str(res)
 
 
 def expected_outputs(p: dict) -> list:
@@ -44,7 +35,7 @@ def expected_outputs(p: dict) -> list:
             sums = {a + b + c for i, a in enumerate(nums) for j, b in enumerate(nums[i + 1:], i + 1) for c in nums[j + 1:]}
             best = min(abs(s - target) for s in sums)
             assert len({s for s in sums if abs(s - target) == best}) == 1, f"{p['key']}: tie for closest sum with {args}"
-        text = format_like_driver(fn(*args))
+        text = format_result(fn(*args))
         assert text != "", f"{p['key']}: empty expected output for {args}"
         out.append(text)
     return out
