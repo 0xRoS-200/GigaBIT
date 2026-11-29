@@ -102,7 +102,16 @@ main() {
   chmod 600 "$BE" "$DEP" "$J0"
 
   say "Your settings (secret values are not shown as you type)"
-  ask "$DEP" DUCKDNS_DOMAIN "DuckDNS name without .duckdns.org (press Enter to skip if this VM has a fixed IP, like an AWS Elastic IP)"
+  while :; do
+    ask "$DEP" DUCKDNS_DOMAIN "DuckDNS subdomain without .duckdns.org (press Enter to skip if this VM has a fixed IP, like an AWS Elastic IP)"
+    local name
+    name="$(get_env "$DEP" DUCKDNS_DOMAIN | tr 'A-Z' 'a-z')"
+    set_env "$DEP" DUCKDNS_DOMAIN "$name"
+    if [ -z "$name" ] || printf '%s' "$name" | grep -Eq '^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$'; then break; fi
+    echo "'$name' cannot be a DuckDNS subdomain: use only letters, numbers and hyphens (no @ or dots)."
+    echo "It is the name listed under 'domains' on duckdns.org (add one there if the list is empty), not your account name."
+    set_env "$DEP" DUCKDNS_DOMAIN ""
+  done
   if [ -n "$(get_env "$DEP" DUCKDNS_DOMAIN)" ]; then
     ask "$DEP" DUCKDNS_TOKEN "DuckDNS token" secret
     set_env "$DEP" API_DOMAIN "$(get_env "$DEP" DUCKDNS_DOMAIN).duckdns.org"
@@ -137,7 +146,10 @@ main() {
   if [ -n "$(get_env "$DEP" DUCKDNS_DOMAIN)" ]; then
     say "Pointing $(get_env "$DEP" API_DOMAIN) at this VM, and again on every boot"
     chmod +x "$DIR/deploy/duckdns.sh"
-    "$DIR/deploy/duckdns.sh"
+    "$DIR/deploy/duckdns.sh" || {
+      echo "DuckDNS rejected the update. Check that '$(get_env "$DEP" DUCKDNS_DOMAIN)' is listed under 'domains' on duckdns.org and that the token is the one at the top of that page, then run this script again."
+      exit 1
+    }
     ( crontab -l 2>/dev/null | grep -v "duckdns.sh" || true
       echo "@reboot sleep 20 && $DIR/deploy/duckdns.sh >> $HOME/duckdns.log 2>&1" ) | crontab -
   else
