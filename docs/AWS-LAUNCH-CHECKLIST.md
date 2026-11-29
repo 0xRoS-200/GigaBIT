@@ -30,7 +30,7 @@ The server's IP changes each time it starts, so it needs a fixed name.
 5. You will paste the **name** and the **token** into the server's setup script later. Keep the token private: do not post it or commit it.
 
 ### B. Billing alert email
-Tell me an email address. I create an AWS Budget that emails you at $40, $70 and $90 of spend. Budgets are free.
+Done: a free AWS Budget named `playlogix-monthly-guard` emails you at **50%, 80% and 100% of $15 a month** (and when AWS forecasts going over $15). It counts usage **before credits**, so you see real consumption even while credits cover it. A normal month here is a few dollars (disk plus short sessions).
 
 ### C. Keys you already have
 Have these ready for the setup script (the same ones as in `backend/.env` on your Mac):
@@ -52,7 +52,7 @@ It uses the GitHub login already saved on your Mac, so it goes out as you.
 ## 4. What I do on AWS (only after you give me B and A)
 
 All in Sydney, using your `rksp_2027` profile. Nothing is created before you say go, because the billing clock starts when the server starts.
-1. **Budget** with your email at $40, $70 and $90.
+1. **Budget**: already created (section 2B).
 2. **Key pair** `playlogix-key`, saved to `~/.ssh/playlogix-key.pem` (permissions `400`).
 3. **Security group** `playlogix-sg`: port 22 only from your current IP, ports 80 and 443 from anywhere. Nothing else is opened. Judge0 stays private on the server.
 4. **Server**: Ubuntu 24.04 x86, `m7i-flex.large`, 30 GB gp3 disk, shutdown behavior **stop**, no Elastic IP.
@@ -80,7 +80,12 @@ All in Sydney, using your `rksp_2027` profile. Nothing is created before you say
    - `VITE_API_URL=https://<your-name>.duckdns.org`
 2. Copy your Vercel URL.
 3. On the server, run the setup command again and paste the Vercel URL at the `CORS_ORIGINS` prompt. Press Enter on everything else.
-4. **Supabase** → Authentication → URL Configuration: set the Site URL to your Vercel URL and add it to the redirect list.
+4. **Supabase email links (important, otherwise confirmation emails point to localhost):**
+   Supabase dashboard → your project → **Authentication → URL Configuration**:
+   - **Site URL:** `https://<your-vercel-app>.vercel.app` (no trailing slash). The default is `http://localhost:3000`, which is why confirmation links went to localhost.
+   - **Redirect URLs:** add `https://<your-vercel-app>.vercel.app/**`, and for local testing `http://localhost:5173/**` and `http://127.0.0.1:5173/**`.
+   - Save. A link is only sent to an origin that is on this list; anything else falls back to the Site URL.
+   The app now asks for the link to return to whichever site the user signed up on (`/auth`), so after clicking the link they are signed in and sent to the dashboard.
 5. Sign up on the Vercel site (the first account becomes admin), run a problem, and try the Complexity tab.
 
 ## 7. Every time you use it (the routine)
@@ -105,12 +110,21 @@ All in Sydney, using your `rksp_2027` profile. Nothing is created before you say
 - When you are completely done, delete everything so nothing bills: EC2 → Instances → **Terminate**, then EC2 → Volumes (the disk should delete with it), then delete the key pair and security group.
 - The free plan ends on **2027-05-29** when the credits expire.
 
-## 9. If something fails
+## 9. Supabase email delivery in production (check before sharing the site)
+
+Supabase's built-in email sender is meant for testing: it has a very small hourly limit and, as I understand it, may only deliver to addresses that belong to your Supabase organisation, so ordinary users might never get a confirmation email. Verify this in your project under **Authentication → Emails / SMTP Settings**. You then have two choices:
+- **Custom SMTP** (best): add a sender such as Resend (you already have a `RESEND_API_KEY`) in the SMTP settings, so confirmation emails reach everyone.
+- **Turn off "Confirm email"** (Authentication → Providers → Email): people can sign in straight after signing up, but anyone can register with an address they do not own.
+
+Test with a second real email address before announcing the site.
+
+## 10. If something fails
 
 | Symptom | What to check |
 |---|---|
 | `https://<name>.duckdns.org/docs` does not load | Wait 2 more minutes. Then `cat ~/duckdns.log` on the server (it should say `OK`) and `sudo docker compose logs caddy api` in `~/PlayLogix/deploy`. |
 | The site loads but running code fails | `sudo docker compose logs server workers`, and run `cd ~/PlayLogix/backend && python3 check_judge0.py` if Python is set up there. |
+| The confirmation email link opens `localhost` | The Supabase **Site URL** is still `http://localhost:3000`, or your Vercel URL is missing from **Redirect URLs** (section 6, step 4). |
 | The site says "Failed to fetch" | `VITE_API_URL` in Vercel is wrong or missing, or `CORS_ORIGINS` on the server lacks your Vercel URL. |
 | SSH is refused | Your home IP changed. Ask me to update the security group, or use EC2 Instance Connect. |
 | The server stopped by itself | That is the 1-hour safety stop. Start it again (section 7). |

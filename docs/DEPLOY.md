@@ -109,7 +109,7 @@ Update later with `git pull && docker compose up -d --build`.
 
 ## 6. Supabase
 
-Under Authentication, URL Configuration, set the Site URL to the Vercel URL and add it to the redirect allow-list. If you do not want email confirmation, turn off Confirm email under Providers, Email.
+Under Authentication, URL Configuration, set the **Site URL** to the Vercel URL (the default is `http://localhost:3000`, which is where confirmation emails would otherwise send people) and add `https://<your-app>.vercel.app/**` to **Redirect URLs**. The app asks for each confirmation link to return to the site the user signed up on, but Supabase only honours origins on that list. See also the email-delivery note in AWS-LAUNCH-CHECKLIST.md. If you do not want email confirmation, turn off Confirm email under Providers, Email.
 
 ## 7. First admin
 

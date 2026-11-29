@@ -116,6 +116,9 @@ export const AuthPage: React.FC = () => {
           email,
           password,
           options: {
+            // Send the confirmation link back to the site the user signed up on (not the Supabase project's
+            // default Site URL, which is localhost). This origin must be in Supabase's Redirect URLs list.
+            emailRedirectTo: `${window.location.origin}/auth`,
             data: {
               full_name: `${firstName} ${surname}`.trim(),
               photo_url: finalPhotoUrl
