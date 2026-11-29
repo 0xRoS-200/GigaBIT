@@ -14,9 +14,11 @@ A coding-practice and hackathon platform: LeetCode-style problems, a code judge,
 | Code, pushed to the fork's `playlogix-rebrand-and-deploy` branch | Done |
 | API and code judge on AWS (Sydney), with HTTPS | **Live** (see section 11) |
 | 1-hour auto-stop and a monthly budget alert | Set up |
-| Website on Vercel | **Not done yet** (section 12) |
-| Supabase Site URL and Redirect URLs | **Not done yet** (section 12) |
+| Website on Vercel | **Live** (address in `MY-DEPLOYMENT.md`) |
+| API allows the website (CORS) | Done and verified |
+| Supabase Site URL and Redirect URLs | Done and verified (section 12) |
 | Supabase email sender for real users | **To verify** (section 12) |
+| Light themes and the mobile layout | **Not reviewed yet** (section 15) |
 | Pull request to the original repository | Not opened |
 
 ## 2. Architecture
@@ -190,7 +192,9 @@ An x86 Ubuntu 24.04 server in the Sydney region runs the whole Docker stack. Rea
 5. **Connect:** `ssh -i ~/.ssh/playlogix-key.pem ubuntu@<current public IP>` (find the IP in the console, or `aws ec2 describe-instances`).
 6. **Containers not up?** `cd ~/PlayLogix/deploy && sudo docker compose up -d`.
 7. **Update the code:** on the server `cd ~/PlayLogix && git pull && cd deploy && sudo docker compose up -d --build`.
-8. **Change a setting** (for example the Vercel address): re-run the setup command; press Enter on every prompt to keep the saved value.
+8. **Change a setting** (for example the Vercel address): re-run the setup command; press Enter on every prompt to keep the saved value. Or edit `~/PlayLogix/backend/.env` on the server and then run `cd ~/PlayLogix/deploy && sudo docker compose up -d --force-recreate api`. A plain restart is **not enough**: the container reads `.env` only when it is created.
+9. **No reinstalling is ever needed.** Setup is a one-time job. On every start these come back by themselves: Docker, all six containers (`restart: always`), the DuckDNS update (cron at boot) and the auto-stop timer. These stay on the disk while the server is stopped: the Judge0 image, the code, the three settings files and the Judge0 database. A full stop-and-start cycle has not been tested end to end; the settings that make it work were checked.
+10. **AWS commands say "credentials expired":** run `aws login --profile <profile>` (about every 12 hours).
 
 The setup command (it needs the code pushed to the fork's branch):
 ```bash
@@ -201,17 +205,30 @@ bash <(curl -fsSL https://raw.githubusercontent.com/techwros-200/PlayLogix/playl
 
 EC2 → Instances → Terminate (the disk deletes with it); then delete the key pair and the security group. Nothing else was created except the budget, which is free.
 
-## 12. Still to do: the website
+## 12. The website and Supabase
 
-1. **Vercel:** import the fork `techwros-200/PlayLogix`; Root Directory `frontend`; Production Branch `playlogix-rebrand-and-deploy`. Environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_URL=https://<your-name>.duckdns.org` (no trailing slash). `vercel.json` already makes deep links work.
-2. **Allow the website to call the API:** on the server re-run the setup command and paste the Vercel address at the `CORS_ORIGINS` prompt.
-3. **Supabase, Authentication, URL Configuration:**
-   - **Site URL:** the Vercel address. Its default is `http://localhost:3000`, which is why confirmation emails link to localhost.
-   - **Redirect URLs:** add `https://<app>.vercel.app/**`, `http://localhost:5173/**` and `http://127.0.0.1:5173/**`.
-   - The app asks for each confirmation link to return to the site the user signed up on (`/auth`), but Supabase only honours addresses on this list.
-4. **Check email delivery:** Supabase's built-in sender is meant for testing and, as I understand it, may only deliver to people in your organisation. Verify under Authentication, SMTP Settings, then either add a real sender (you already have a Resend key) or turn off "Confirm email". Test with a second real address before sharing the site.
-5. **Test the live site:** sign up (the first account becomes admin), solve a problem, try the Complexity tab, and create a hackathon.
-6. **Optional:** open the pull request from the fork's branch to the original repository.
+### What is done
+1. **Vercel:** the fork's `main` branch was fast-forwarded to match `playlogix-rebrand-and-deploy`, so Vercel's default branch already has the right code. Import the fork, Root Directory `frontend`, and set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_API_URL=https://<your-name>.duckdns.org` (no trailing slash). Vercel's import screen has no branch picker; it uses the default branch.
+2. **Build fix:** Vercel installs with **yarn** because `frontend/yarn.lock` is in the repo. `@monaco-editor/react` lists `monaco-editor` only as a peer dependency, which npm installs automatically and yarn does not, so the build failed with `Cannot find module 'monaco-editor'`. It is now a direct dependency in `package.json` and both lockfiles. Keep both lockfiles in sync (`npm install` updates both).
+3. **API allows the website:** `CORS_ORIGINS` on the server lists the Vercel address plus the two localhost addresses, and the API container was recreated. Without it browsers block every call ("Failed to fetch").
+4. **Supabase, Authentication, URL Configuration:** Site URL is the Vercel address; Redirect URLs include `https://<app>.vercel.app/**`, `http://localhost:5173/**` and `http://127.0.0.1:5173/**`. The app asks for each confirmation link to return to the site the user signed up on (`/auth`, via `emailRedirectTo`), but Supabase only honours addresses on that list; anything else falls back to the Site URL (its default is `http://localhost:3000`, which is why confirmation emails once pointed at localhost).
+
+### Check Supabase's redirect settings without the dashboard
+This asks Supabase where it would send a confirmation link, using a dummy token. It sends no email.
+```bash
+SB=https://<project-ref>.supabase.co
+# the Site URL (where it falls back to)
+curl -s -o /dev/null -D - "$SB/auth/v1/verify?token=x&type=signup" | grep -i ^location
+# is this address accepted? it prints the address when allowed, the Site URL when refused
+curl -s -o /dev/null -D - --get "$SB/auth/v1/verify" --data-urlencode token=x --data-urlencode type=signup \
+  --data-urlencode "redirect_to=https://<app>.vercel.app/auth" | grep -i ^location
+```
+
+### Still to do
+1. **Check email delivery:** Supabase's built-in sender is meant for testing and, as I understand it, may only deliver to people in your organisation. Verify under Authentication, SMTP Settings, then either add a real sender (you already have a Resend key) or turn off "Confirm email". Test with a second real address before sharing the site.
+2. **Test the live site end to end:** sign up (the first account becomes admin), confirm the email, solve a problem, try the Complexity tab, create a hackathon.
+3. **Optional:** open the pull request from the fork's branch to the original repository.
+4. **Pushing changes:** push to both so they stay identical: `git push fork HEAD:main HEAD:playlogix-rebrand-and-deploy`. Vercel rebuilds on a push to `main`.
 
 ## 13. Costs and safety
 
@@ -231,6 +248,10 @@ EC2 → Instances → Terminate (the disk deletes with it); then delete the key 
 | Symptom | Cause and fix |
 |---|---|
 | "Failed to fetch" on sign-in | `VITE_SUPABASE_URL` was still the placeholder, or `VITE_API_URL` is wrong. Fix the `.env`/Vercel value and restart |
+| "Failed to fetch" on the live site only | The API sends no CORS permission for the site: `CORS_ORIGINS` on the server lacks the Vercel address, or the API container was not recreated after editing it (section 11, step 8). Check: `curl -s -D - -o /dev/null -H "Origin: https://<app>.vercel.app" https://<api>/api/problems \| grep -i access-control-allow-origin` |
+| Vercel build fails with `Cannot find module 'monaco-editor'` | Yarn does not install peer dependencies. `monaco-editor` must be a direct dependency (section 12, item 2) |
+| AI error "address was not found" / "no model" | `LLM_BASE_URL` has a typo (a stray `]` from a paste once made every call go to a nonexistent address). The app now strips pasted debris and reports a bad address separately from a bad model |
+| Profile photo upload fails or hangs | The Supabase storage bucket `avatars` must exist and be public (the sign-up error message says so). `backend/create_bucket.py` and `fix_bucket.py` are older helpers for this |
 | Blank white page | `VITE_SUPABASE_ANON_KEY` is empty (the client throws at start-up) |
 | "AI service is not configured" | One of `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` is empty (provider `openai`). Restart the backend after editing `.env` |
 | AI error 402 | The Google project has no credits (Gemini). Add credits or use a key from a project with free quota |
@@ -252,4 +273,5 @@ EC2 → Instances → Terminate (the disk deletes with it); then delete the key 
 - **The 1-hour server** is an event server, not always-on.
 - **The Judge0 slim image** supports five languages only.
 - **Rate limits are in memory** per backend instance; a multi-instance setup would need a shared store.
+- **Themes and mobile have not been reviewed.** The light themes (Peacock, Sakura, Daylight, Contrast) and the phone layout were not checked after the later changes. One known mismatch: the glossy primary button is orange in every theme. Frost, the default, looks right.
 - **Free tiers** (Groq, Supabase, Vercel) have limits that change; Supabase free projects pause after a week of inactivity.

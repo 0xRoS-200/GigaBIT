@@ -24,7 +24,7 @@ Goal: run PlayLogix's API and code judge on AWS using only the **$100 free-plan 
 ### A. DuckDNS (free address for the server), 3 minutes
 The server's IP changes each time it starts, so it needs a fixed name.
 1. Go to **https://www.duckdns.org** and sign in (Google or GitHub works).
-2. In the box next to "sub domain", type a unique name, for example `playlogix-rohit`, and click **add domain**.
+2. In the box next to "sub domain", type a unique name, for example `playlogix-yourname`, and click **add domain**.
 3. Copy the **token** shown at the top of the page (a long string with dashes).
 4. Your server's address will be `https://<your-name>.duckdns.org`.
 5. You will paste the **name** and the **token** into the server's setup script later. Keep the token private: do not post it or commit it.
@@ -75,7 +75,7 @@ All in Sydney, using your `rksp_2027` profile. Nothing is created before you say
 
 ## 6. Connect the website (you, 10 minutes, once)
 
-1. **Vercel**: import `techwros-200/PlayLogix`, set **Root Directory** to `frontend`, and the production branch to `playlogix-rebrand-and-deploy`. Add:
+1. **Vercel**: import `techwros-200/PlayLogix` (its default branch `main` already matches the working branch; Vercel's import screen has no branch picker), set **Root Directory** to `frontend`. Add:
    - `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
    - `VITE_API_URL=https://<your-name>.duckdns.org`
 2. Copy your Vercel URL.
