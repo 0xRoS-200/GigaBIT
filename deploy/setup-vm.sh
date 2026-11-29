@@ -130,7 +130,12 @@ main() {
   case "$(get_env "$BE" LLM_PROVIDER)" in
     gemini) ask "$BE" GEMINI_API_KEY "Gemini API key (Enter to skip the AI features)" secret ;;
     openai)
-      ask "$BE" LLM_BASE_URL "OpenAI-style base URL (for example https://api.groq.com/openai/v1)"
+      while :; do
+        ask "$BE" LLM_BASE_URL "OpenAI-style base URL (for example https://api.groq.com/openai/v1)"
+        if printf '%s' "$(get_env "$BE" LLM_BASE_URL)" | grep -Eq '^https?://[^][[:space:]<>"'"'"'()]+$'; then break; fi
+        echo "That does not look like a plain web address (no spaces, brackets or quotes). Example: https://api.groq.com/openai/v1"
+        set_env "$BE" LLM_BASE_URL ""
+      done
       ask "$BE" LLM_API_KEY  "API key" secret
       ask "$BE" LLM_MODEL    "Model name" ;;
     *) ask "$BE" GITHUB_MODELS_TOKEN "GitHub token with Models: read (Enter to skip the AI features)" secret ;;

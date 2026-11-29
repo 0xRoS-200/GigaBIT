@@ -1,4 +1,5 @@
 import os
+import re
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -10,7 +11,8 @@ JUDGE0_AUTH_TOKEN = os.getenv("JUDGE0_AUTH_TOKEN", "")
 # Which AI service answers: "gemini", "github" (GitHub Models) or "openai" (any OpenAI-style API).
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "gemini").strip().lower()
 LLM_MODEL = os.getenv("LLM_MODEL", "").strip()          # used by github and openai
-LLM_BASE_URL = os.getenv("LLM_BASE_URL", "").rstrip("/")  # openai only
+# Tolerate copy-paste debris on the address: surrounding spaces or quotes, a trailing bracket, parenthesis or slash.
+LLM_BASE_URL = re.sub(r"[\s'\"\]\)>/]+$", "", os.getenv("LLM_BASE_URL", "").strip().lstrip("'\"<([")) # openai only
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")              # openai only
 GITHUB_MODELS_TOKEN = os.getenv("GITHUB_MODELS_TOKEN", "")  # github: a token with the models:read permission
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")

@@ -163,7 +163,11 @@ def _openai_explain(label: str, resp: requests.Response, model: str) -> str:
         return ("GitHub Models rejected the token. Use a token with the models:read permission (GITHUB_MODELS_TOKEN)."
                 if github else f"{label} rejected the API key. Check LLM_API_KEY.")
     if code == 404:
-        return f"{label} has no model '{model}'. Check LLM_MODEL (run python list_models.py to see the available ones)."
+        lowered = message.lower()
+        if "model" in lowered and ("not exist" in lowered or "not found" in lowered or "no access" in lowered or "access to it" in lowered):
+            return f"{label} has no model '{model}'. Check LLM_MODEL (run python list_models.py to see the available ones)."
+        # A 404 that is not about the model means the request address itself is wrong.
+        return f"{label} said the address was not found ({message[:80] or '404'}). Check LLM_BASE_URL, which should look like https://api.groq.com/openai/v1, and LLM_MODEL."
     if code == 402:
         return f"{label} says this account is out of credits."
     if code in (413,) or "tokens_limit" in message.lower() or "too large" in message.lower():
