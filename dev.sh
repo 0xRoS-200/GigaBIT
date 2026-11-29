@@ -68,8 +68,8 @@ start_judge0() {
   fi
   [ -f "$DEPLOY/judge0.conf" ] || cp "$DEPLOY/judge0.conf.example" "$DEPLOY/judge0.conf"
   if ! docker image inspect "$JUDGE0_IMAGE" >/dev/null 2>&1; then
-    say "Building the slim Judge0 image (first run only: downloads about 14 GB once, then shrinks it to about 3.5 GB)"
-    "$DEPLOY/slim-judge0.sh" --prune-source "$JUDGE0_IMAGE" >"$RUN/judge0-slim.log" 2>&1 \
+    say "Getting the slim Judge0 image (first run only: a published copy if there is one, otherwise a one-time 14 GB download that shrinks to about 3.5 GB)"
+    "$DEPLOY/ensure-judge0-image.sh" >"$RUN/judge0-slim.log" 2>&1 \
       || { warn "could not build the slim image, see $RUN/judge0-slim.log"; return; }
   fi
   ( cd "$DEPLOY" && "${COMPOSE[@]}" up -d db redis server workers >"$RUN/judge0.log" 2>&1 ) \

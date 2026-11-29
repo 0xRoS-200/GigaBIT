@@ -63,11 +63,13 @@ ARGS=()
 while IFS= read -r line; do [ -n "$line" ] && ARGS+=(--change "$line"); done <<< "$CHANGES"
 
 echo "Flattening into $OUT ..."
-docker export "$WORK" | docker import --platform "$PLATFORM" "${ARGS[@]}" - "$OUT" >/dev/null
+# The ${ARGS[@]+...} form keeps an empty list from tripping `set -u` on macOS's old bash.
+docker export "$WORK" | docker import --platform "$PLATFORM" ${ARGS[@]+"${ARGS[@]}"} - "$OUT" >/dev/null
 
 after="$(docker image inspect "$OUT" --format '{{.Size}}')"
 echo "Done: $OUT is $((after / 1000000)) MB (was $((before / 1000000)) MB)."
 if [ "$PRUNE_SOURCE" = 1 ] && [ "$SRC" != "$OUT" ]; then
+  cleanup   # the temporary container still points at the source image, which would block deleting it
   if docker rmi "$SRC" >/dev/null 2>&1; then echo "Removed the original image $SRC."; else echo "Kept $SRC: containers are still using it."; fi
 fi
 echo "Use it with:  JUDGE0_IMAGE=$OUT docker compose up -d   (from the deploy folder)"

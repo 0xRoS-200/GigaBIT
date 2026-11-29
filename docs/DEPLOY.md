@@ -55,6 +55,14 @@ The full step-by-step plan, with costs and the routine for starting and stopping
 - **No Elastic IP:** one that is not attached to a running server is billed. Use a free DuckDNS name instead; the setup script updates it on every boot.
 - **Credits last longer if the server is not always on.** The setup script installs a timer that powers the VM off 1 hour after each boot (`AUTOSTOP_MINUTES`, 0 disables it). Extend a session with `sudo shutdown -h +60`; cancel with `sudo shutdown -c`.
 
+### Sharing the slim Judge0 image
+
+The slim image (3.6 GB, only Python, JavaScript, C, C++ and Java) can be handed to someone else so they skip the 14 GB download and the shrinking. It is x86 (`linux/amd64`). It is built from the community Judge0 image: Judge0 is GPL-3.0 software and its compilers have their own licences, so check them before publishing it publicly or commercially.
+
+- **As a file (881 MB):** `cd deploy && ./publish-judge0-slim.sh --file` writes `~/judge0-slim-cgv2.tar.gz` and prints its checksum. The receiver runs `gunzip -c judge0-slim-cgv2.tar.gz | docker load`, then starts the compose setup (it already uses `playlogix/judge0-slim:cgv2`). This was tested: the image was deleted, restored from the file alone, and all five languages ran.
+- **In a registry:** `./publish-judge0-slim.sh --push ghcr.io/<your-github-user>/judge0-slim:cgv2`. It asks for a token (for GitHub, a classic token with the `write:packages` permission; check GitHub's current requirements) at a hidden prompt. Then open the package on GitHub and set its visibility to **Public**.
+- **Make new machines use it:** set `JUDGE0_SLIM_REMOTE` to the published name. `ensure-judge0-image.sh` (used by `dev.sh` and `setup-vm.sh`) then pulls about 1 GB instead of downloading 14 GB, and still falls back to building if the pull fails. Its default points at `ghcr.io/techwros-200/judge0-slim:cgv2`.
+
 ### Judge0's sandbox limit (already handled)
 
 The Judge0 image allows only 1000 sandbox boxes and uses each submission's id as its box number, so after the 1000th stored submission every run failed with "No such file or directory /box/script.py" (shown as INTERNAL ERROR). `deploy/isolate.cf` raises that limit and `docker-compose.yml` mounts it into the Judge0 containers. Each test case is one submission, so without it a real site stops working after roughly 200 user submits. If you ever see INTERNAL ERROR on every run, check that this mount is in place.
