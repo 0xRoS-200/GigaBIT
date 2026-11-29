@@ -119,7 +119,10 @@ main() {
     echo "This works only while the VM keeps the IP $warn_fixed_ip. On AWS, attach an Elastic IP before relying on it."
   fi
 
-  say "Starting everything (the first run downloads about 14 GB, so allow 10 minutes or more)"
+  say "Building the slim Judge0 image (downloads about 14 GB once, then shrinks it to about 3.5 GB; allow 10 minutes or more)"
+  sudo "$DIR/deploy/slim-judge0.sh" --prune-source
+  set_env "$DEP" JUDGE0_IMAGE "playlogix/judge0-slim:cgv2"
+  say "Starting everything"
   ( cd "$DIR/deploy" && sudo docker compose up -d --build )
 
   local url="https://$(get_env "$DEP" API_DOMAIN)"

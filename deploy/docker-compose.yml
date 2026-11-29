@@ -50,7 +50,7 @@ services:
     <<: *logging
 
   server:
-    image: mrkushalsm/judge0:cgv2
+    image: ${JUDGE0_IMAGE:-mrkushalsm/judge0:cgv2}
     restart: always
     env_file: judge0.conf
     privileged: true
@@ -64,7 +64,7 @@ services:
     <<: *logging
 
   workers:
-    image: mrkushalsm/judge0:cgv2
+    image: ${JUDGE0_IMAGE:-mrkushalsm/judge0:cgv2}
     restart: always
     command: ["./scripts/workers"]
     cgroup: host

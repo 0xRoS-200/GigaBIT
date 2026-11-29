@@ -55,6 +55,10 @@ stop_proc() { # stop_proc NAME PORT PATTERN
   fi
 }
 
+# Judge0's stock image is 14 GB because it carries ~60 languages. We run a slim image with just the five we
+# support (about 3.5 GB). It is built once from the stock image, which is deleted afterwards.
+export JUDGE0_IMAGE="${JUDGE0_IMAGE:-playlogix/judge0-slim:cgv2}"
+
 start_judge0() {
   say "Judge0"
   if http_ok "http://localhost:$JUDGE0_PORT/languages"; then ok "already running on :$JUDGE0_PORT"; return; fi
@@ -63,6 +67,11 @@ start_judge0() {
     return
   fi
   [ -f "$DEPLOY/judge0.conf" ] || cp "$DEPLOY/judge0.conf.example" "$DEPLOY/judge0.conf"
+  if ! docker image inspect "$JUDGE0_IMAGE" >/dev/null 2>&1; then
+    say "Building the slim Judge0 image (first run only: downloads about 14 GB once, then shrinks it to about 3.5 GB)"
+    "$DEPLOY/slim-judge0.sh" --prune-source "$JUDGE0_IMAGE" >"$RUN/judge0-slim.log" 2>&1 \
+      || { warn "could not build the slim image, see $RUN/judge0-slim.log"; return; }
+  fi
   ( cd "$DEPLOY" && "${COMPOSE[@]}" up -d db redis server workers >"$RUN/judge0.log" 2>&1 ) \
     || { warn "docker compose failed, see $RUN/judge0.log"; return; }
   if wait_for "http://localhost:$JUDGE0_PORT/languages" 90; then ok "Judge0 on :$JUDGE0_PORT"; else warn "Judge0 did not answer yet, check: cd deploy && docker compose logs server"; fi
