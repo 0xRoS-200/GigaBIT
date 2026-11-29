@@ -3,6 +3,21 @@ import { createPortal } from 'react-dom';
 import { X, Save, MapPin, Globe as GlobeIcon, Code2, User } from 'lucide-react';
 import { useProfile } from '../../../hooks/useProfile';
 
+const AVATAR_SIZE = 256;
+
+// Profile photos are stored as data URLs in the database and sent on every profile save and load,
+// so scale the picked image down to a small JPEG instead of keeping the multi-MB original.
+async function shrinkImage(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, AVATAR_SIZE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return canvas.toDataURL('image/jpeg', 0.85);
+}
+
 interface ProfileSettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -77,13 +92,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({ isOp
                 accept="image/*"
                 onChange={e => {
                   const file = e.target.files?.[0];
-                  if (file) {
-                    const reader = new FileReader();
-                    reader.onloadend = () => {
-                      setPhotoUrl(reader.result as string);
-                    };
-                    reader.readAsDataURL(file);
-                  }
+                  if (file) void shrinkImage(file).then(setPhotoUrl);
                 }}
                 className="w-full bg-bg-input border border-border-subtle rounded-xl px-4 py-2.5 text-text-base placeholder-text-dim focus:border-accent-primary focus:ring-1 focus:ring-accent-primary outline-none transition-all file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-accent-primary/10 file:text-accent-primary hover:file:bg-accent-primary/20"
               />
